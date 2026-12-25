@@ -1,0 +1,58 @@
+1. 5 V RAIL, 600 mA servo stall for 60 ms
+   Case A: Wi-Fi off, as on the tested breadboard. Case B: A + Wi-Fi on. Case C: B + 300 us 600 mA start spikes
+   Each cell: lowest 5 V rail, then PASS if the ESP32's own supply stays at 3.0 V or more (regulator drop 1.1 V)
+   supply                 case  cable     no C1          470 uF         1000 uF
+   USB                    A     0.2 ohm   4.44 V PASS    4.45 V PASS    4.45 V PASS
+   USB                    A     0.5 ohm   4.22 V PASS    4.22 V PASS    4.22 V PASS
+   USB                    A     1.0 ohm   3.84 V FAIL    3.84 V FAIL    3.84 V FAIL
+   USB                    B     0.2 ohm   4.30 V PASS    4.33 V PASS    4.33 V PASS
+   USB                    B     0.5 ohm   3.97 V FAIL    3.98 V FAIL    4.01 V FAIL
+   USB                    B     1.0 ohm   3.38 V FAIL    3.44 V FAIL    3.52 V FAIL
+   USB                    C     0.2 ohm   4.15 V PASS    4.19 V PASS    4.25 V PASS
+   USB                    C     0.5 ohm   3.63 V FAIL    3.80 V FAIL    3.92 V FAIL
+   USB                    C     1.0 ohm   2.73 V FAIL    3.26 V FAIL    3.44 V FAIL
+   adapter, D5 fitted     A     0.2 ohm   4.44 V PASS    4.45 V PASS    4.45 V PASS
+   adapter, D5 fitted     A     0.5 ohm   4.22 V PASS    4.22 V PASS    4.22 V PASS
+   adapter, D5 fitted     A     1.0 ohm   3.84 V FAIL    3.84 V FAIL    3.84 V FAIL
+   adapter, D5 fitted     B     0.2 ohm   4.30 V PASS    4.33 V PASS    4.33 V PASS
+   adapter, D5 fitted     B     0.5 ohm   3.97 V FAIL    3.98 V FAIL    4.01 V FAIL
+   adapter, D5 fitted     B     1.0 ohm   3.38 V FAIL    3.44 V FAIL    3.52 V FAIL
+   adapter, D5 fitted     C     0.2 ohm   4.15 V PASS    4.19 V PASS    4.25 V PASS
+   adapter, D5 fitted     C     0.5 ohm   3.63 V FAIL    3.80 V FAIL    3.92 V FAIL
+   adapter, D5 fitted     C     1.0 ohm   2.73 V FAIL    3.26 V FAIL    3.44 V FAIL
+   adapter, link for D5   A     0.2 ohm   4.83 V PASS    4.84 V PASS    4.84 V PASS
+   adapter, link for D5   A     0.5 ohm   4.61 V PASS    4.61 V PASS    4.61 V PASS
+   adapter, link for D5   A     1.0 ohm   4.23 V PASS    4.23 V PASS    4.23 V PASS
+   adapter, link for D5   B     0.2 ohm   4.72 V PASS    4.75 V PASS    4.75 V PASS
+   adapter, link for D5   B     0.5 ohm   4.39 V PASS    4.40 V PASS    4.42 V PASS
+   adapter, link for D5   B     1.0 ohm   3.80 V FAIL    3.85 V FAIL    3.93 V FAIL
+   adapter, link for D5   C     0.2 ohm   4.61 V PASS    4.64 V PASS    4.67 V PASS
+   adapter, link for D5   C     0.5 ohm   4.08 V FAIL    4.22 V PASS    4.33 V PASS
+   adapter, link for D5   C     1.0 ohm   3.20 V FAIL    3.67 V FAIL    3.84 V FAIL
+
+2. SERVO SIGNAL ON GPIO 26 (servo needs a clear pulse, about 2 V or more, once every 20 ms)
+     499 us  C1 on signal  high 0.122 V  low 0.058 V  pulse seen     0 us  peak GPIO current  109.6 mA  FAIL
+     499 us  C1 moved      high 3.298 V  low -0.000 V  pulse seen   499 us  peak GPIO current   16.5 mA  PASS
+    1450 us  C1 on signal  high 0.329 V  low 0.172 V  pulse seen     0 us  peak GPIO current  109.6 mA  FAIL
+    1450 us  C1 moved      high 3.298 V  low -0.000 V  pulse seen  1450 us  peak GPIO current   16.5 mA  PASS
+
+3. LED CURRENT (mA)     470 ohm   500 ohm   100 ohm
+   red      (+5V rail)     5.57      5.24     24.68 
+   yellow   (GPIO)         2.71      2.56      9.81 
+   green    (GPIO)         2.65      2.51      9.27 
+   white    (GPIO)         1.16      1.11      3.52 
+
+4. MOTOR SPIKE ON THE RAIL (600 mA in a 1 mH winding). Rail starts at 4.6 V
+   With C1 there is no spike: the rail only runs down slowly as the motor empties C1 (3 ms shown).
+   D4        C1       supply cut: lowest V   current pushed back: highest V
+   none      none      -2.40                   5.47
+   none      1000uF     3.16                   4.64
+   1N4148    none      -0.99                   5.47
+   1N4148    1000uF     3.16                   4.64
+   1N4007    none      -0.82                   5.47
+   1N4007    1000uF     3.16                   4.64
+   1N5819    none      -0.35                   5.47
+   1N5819    1000uF     3.16                   4.64
+
+5. USB IN, ADAPTER UNPLUGGED FROM THE WALL: voltage on the adapter lead
+   without D5 4.54 V   with D5 0.03 V
