@@ -119,9 +119,9 @@ def build():
     for k, m in (("base", "house"), ("front_plate", "plate"), ("servo_bracket", "house")):
         add_part(k, lock.PRINTED[k](), M[m], root)
     add_part("servo", lock.servo(), M["servo"], root)
-    add_part("bolt", lock.bolt(), M["steel"], root)
     R["hook"] = empty("hook_pivot", parent=root)
     add_part("hook", lock.hook(), M["hook"], R["hook"])
+    add_part("rod", lock.rod(), M["steel"], R["hook"])
     R["peg"] = empty("peg_slide", parent=R["hook"])
     add_part("release_peg", lock.peg(), M["peg"], R["peg"])
     R["fork"] = empty("fork_axis", parent=root)
@@ -190,7 +190,7 @@ def pose(hook=0.0, fork=None, peg_out=0.0, peg_away=0.0, door=0.0, dx=0.0, dy=0.
     fork = MO["fork_locked"] if fork is None else fork
     # a turn from CAD x towards CAD y, seen in the Blender axes
     for o in bpy.data.objects:
-        if o.name in ("front_plate", "servo_bracket", "servo", "bolt", "release_peg", "fork", "horn") or "screw" in o.name:
+        if o.name in ("front_plate", "servo_bracket", "servo", "rod", "release_peg", "fork", "horn") or "screw" in o.name:
             o.hide_render = bool(cut)
     for n in ("base", "hook"):
         o = bpy.data.objects[n]
