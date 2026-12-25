@@ -1,11 +1,12 @@
-"""Blender film of the backup supply and the outside key release.
+"""Blender films of the two iterations: 1 = outside key, 2 = battery backup.
 
-    python film.py stills OUT_DIR [NAME ...]     still pictures
-    python film.py frames OUT_DIR PART PARTS     render every PARTS-th unique frame not yet in OUT_DIR
-    python film.py film FRAMES_DIR OUT.mp4       join the frames, add captions
-    python film.py info                          frame count and unique frames
+    python film.py 1 stills OUT_DIR [NAME ...]     still pictures
+    python film.py 1 frames OUT_DIR PART PARTS     render every PARTS-th unique frame not yet in OUT_DIR
+    python film.py 1 film FRAMES_DIR OUT.mp4       join the frames, add captions
+    python film.py 1 info                          frame count and unique frames
 
-Reuses the scene in ../../magnetic-hook-lock/scene and the angles in ../checks/motion.json.
+Reuses the scene in ../../magnetic-hook-lock/scene and the checked angles of both folders.
+Iteration 1 shows the changed lock parts and no battery. Iteration 2 shows the original lock and the battery tray.
 Needs bpy, cadquery, numpy, pillow and ffmpeg.
 """
 import json
@@ -27,6 +28,7 @@ WALL_Z = -12.0
 TRAY = (-190.0, 20.0)
 READER = (4.0, 5.0)              # outside, on the frame
 LIGHTS = {}
+KEY = sys.argv[1:2] != ["2"]       # iteration 1
 
 
 def glow(name, rgb):
@@ -49,7 +51,7 @@ def cable(name, pts, r, material):
 
 
 def build():
-    new = {k: f() for k, f in up.CHANGED.items()}
+    new = {k: f() for k, f in up.CHANGED.items()} if KEY else {}
     old = {k: getattr(lock, k) for k in new}
     for k, v in new.items():                 # the lock's scene picks its parts by these names
         lock.PRINTED[k] = lambda v=v: v
@@ -62,6 +64,13 @@ def build():
     tray, brass = S.mat("tray", (.86, .88, .90), .45), S.mat("brass", (.85, .65, .30), .25, 1.0)
     white, card = S.mat("white plastic", (.93, .93, .93), .4), S.mat("card", (.10, .55, .85), .35)
     black = S.mat("cable", (.10, .10, .11), .5)
+    if KEY:
+        build_key(M, lever, brass)
+    build_wall(M, tray, supply, white, black)
+    build_outside(M, card)
+
+
+def build_key(M, lever, brass):
     S.add_part("lift_bar", up.lift_bar(), M["hook"], R["hook"])
     S.add_part("bar_screws", up.bar_screw(), M["steel"], R["hook"])
 
@@ -81,16 +90,20 @@ def build():
     bow = bow.cut(up.cq.Workplane("YZ", origin=(-3, 0, 0)).center(0, -92).circle(4).extrude(6))
     S.add_part("key", key.union(bow).rotate((0, 0, 0), (0, 0, 1), -u.home), brass, k)
 
-    # backup supply in its tray, adapter, electronics box: on the wall inside
-    g = S.empty("wall_parts", (S.SX * TRAY[0] * MM, -WALL_Z * MM, (TRAY[1] + H) * MM))
-    S.add_part("ups_tray", up.ups_tray(), tray, g)
-    S.add_part("ups_strap", up.ups_strap(), M["housing"], g)
-    S.add_part("ups_body", up.ups_body(), supply, g)
-    for z, y in ((up.u.ups_h + 6 + up.u.wall + 3, 44), (up.u.ups_h + 6 + up.u.wall + 3, -44)):
-        S.add_part("strap_screw", up.cyl(0, y * .87, z, z + 2, 5.5), M["steel"], g)
-    LIGHTS["ups"] = glow("led supply", (.15, .9, .35))
-    for i in range(4):
-        S.add_part(f"ups_led{i}", up.cyl(-45 + i * 9, 14, 33, 34, 5), LIGHTS["ups"], g)
+
+def build_wall(M, tray, supply, white, black):
+    """Adapter, electronics box and, in iteration 2, the battery in its tray."""
+    LIGHTS["bat"] = glow("led battery", (.15, .9, .35))
+    if not KEY:
+        g = S.empty("wall_parts", (S.SX * TRAY[0] * MM, -WALL_Z * MM, (TRAY[1] + H) * MM))
+        S.add_part("battery_tray", up.battery_tray(), tray, g)
+        S.add_part("battery_strap", up.battery_strap(), M["housing"], g)
+        S.add_part("battery", up.battery(), S.mat("battery", (.10, .42, .80), .4), g)
+        S.add_part("boards", up.boards(), S.mat("boards", (.06, .36, .20), .5), g)
+        z, y = 7 + u.bay_h + 3, up._tray_w() / 2 + u.wall + 4
+        for q in (-1, 1):
+            S.add_part("strap_screw", up.cyl(0, q * y, z, z + 2, 5.5), M["steel"], g)
+        S.add_part("bat_led", up.cyl(-25, up._tray_w() / 2 - 11, 12, 13.5, 4), LIGHTS["bat"], g)
     e = S.empty("electronics", (S.SX * TRAY[0] * MM, -WALL_Z * MM, (TRAY[1] + 105 + H) * MM))
     S.add_part("electronics_box", up.box(-55, 55, -36, 36, 0, 30).edges("|Z").fillet(5).edges(">Z").chamfer(1.5), M["housing"], e)
     LIGHTS["on"] = glow("led on", (1, .12, .08)); LIGHTS["open"] = glow("led open", (.15, .95, .3))
@@ -101,11 +114,16 @@ def build():
     S.add_part("adapter", up.box(-20, 20, -24, 24, 9, 42).edges("|Z").fillet(5), supply, a)
     LIGHTS["mains"] = glow("led mains", (.2, .6, 1))
     S.add_part("led_mains", up.cyl(0, 10, 42, 43, 5), LIGHTS["mains"], a)
-    cable("cable_in", [(-300, -80, 20), (-300, -30, 18), (-285, 15, 10), (-244, 20, 8)], 2.2, black)
-    cable("cable_out", [(-136, 20, 8), (-108, 45, 6), (-104, 100, 6), (-134, 125, 6)], 2.2, black)
+    if KEY:
+        cable("cable_in", [(-300, -80, 20), (-300, 20, 14), (-280, 100, 8), (-244, 125, 6)], 2.2, black)
+    else:
+        cable("cable_in", [(-300, -80, 20), (-300, -10, 18), (-275, 32, 12), (-222, 34, 10)], 2.2, black)
+        cable("cable_out", [(-158, 34, 10), (-122, 45, 8), (-108, 90, 6), (-134, 125, 6)], 2.2, black)
     cable("cable_servo", [(-134, 140, 6), (-90, 130, 8), (-50, 60, 20), (-24, 6, 45)], 1.6, black)
 
-    # outside: reader and card
+
+def build_outside(M, card):
+    d = R["door_body"]
     o = S.empty("reader", (S.SX * READER[0] * MM, 110 * MM, (READER[1] + H) * MM))
     S.add_part("reader", up.box(-32, 32, -45, 45, -14, 0).edges("|Z").fillet(8).edges("<Z").chamfer(2), M["housing"], o)
     LIGHTS["reader"] = glow("reader ring", (.2, .7, 1))
@@ -127,21 +145,23 @@ def build():
     LIGHTS["lamp_hall2"] = (n, n.energy)
 
 
-def pose(hook=0.0, fork=None, key=None, key_in=0.0, door=0.0, card=None, mains=1.0, battery=1.0, opened=0.0, lit=None):
+def pose(hook=0.0, fork=None, key=None, key_in=0.0, door=0.0, card=None, mains=1.0, battery=1.0, opened=0.0, lit=None, **peg):
     """key: lever angle; key_in: 0 away, 1 in the lock; card: distance from the reader in mm, None = hidden."""
-    S.pose(hook=hook, fork=u.park if fork is None else fork, door=door)
-    key = u.home if key is None else key
-    R["lever"].rotation_euler = (0, -S.SX * math.radians(key), 0)
-    for o in R["key"].children:
-        o.hide_render = key_in <= 0
-    R["key"].location = (0, (1 - key_in) * 90 * MM, 0)
+    S.pose(hook=hook, fork=u.park if fork is None and KEY else fork, door=door, **peg)
+    if KEY:
+        key = u.home if key is None else key
+        R["lever"].rotation_euler = (0, -S.SX * math.radians(key), 0)
+        for o in R["key"].children:
+            o.hide_render = key_in <= 0
+        R["key"].location = (0, (1 - key_in) * 90 * MM, 0)
     for o in R["card"].children:
         o.hide_render = card is None
     if card is not None:
         R["card"].location = (-S.SX * .5 * card * MM, (16 + card) * MM, -.35 * card * MM)
         R["card"].rotation_euler = (0, math.radians(8), 0)
+    battery = 0 if KEY else battery
     power = max(mains, battery)
-    lv = {"mains": mains, "ups": battery, "on": power, "open": opened * power, "reader": power if lit is None else lit}
+    lv = {"mains": mains, "bat": battery, "on": power, "open": opened * power, "reader": power if lit is None else lit}
     for k, v in lv.items():
         LIGHTS[k].node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = 5 * v
     room = 0.30 + 0.70 * mains
@@ -156,76 +176,80 @@ WIDE = ((0.28, -0.98, 1.30), (0.055, 0, 1.065), 40)
 NEAR = ((0.07, -0.50, 1.24), (-0.058, -0.015, 1.082), 40)
 OUT = ((-0.10, 0.66, 1.20), (-0.062, 0.06, 1.078), 36)
 OUTFAR = ((-0.75, 1.15, 1.40), (-0.32, -0.10, 1.05), 30)
+TRAYCAM = ((-0.02, -0.62, 1.36), (0.185, 0, 1.095), 36)
 KEYHOLE = ((-0.32, 0.42, 1.26), (-0.10, 0.06, 1.11), 42)
 
 
 def track(name, t0, dur, t):
-    m = MO[name]
+    m = (MO if KEY else S.MO)[name]
     i = min(max((t - t0) / dur, 0), 1) * (len(m) - 1)
     a, b, f = m[int(i)], m[min(int(i) + 1, len(m) - 1)], i - int(i)
     return a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f
 
 
-def s_normal(t):
-    return dict(), WIDE
-
-
 def s_cut(t):
-    return dict(mains=1 - sm(.7, .95, t)), WIDE
-
-
-def s_card(t):
-    return dict(mains=0, card=130 * (1 - sm(.3, 1.3, t)) , lit=1), OUT
-
-
-def s_servo(t):
-    f, h = track("unlock", .5, 2.6, t)
-    return dict(mains=0, fork=f, hook=h, opened=float(t > .5)), NEAR
-
-
-def s_relock(t):
-    f, h = track("lock", .4, 2.4, t)
-    return dict(mains=0, fork=f, hook=h, opened=float(t < .4)), NEAR
-
-
-def s_empty(t):
-    return dict(mains=0, battery=1 - sm(.7, 1.0, t)), WIDE
-
-
-def s_dead(t):
-    return dict(mains=0, battery=0, card=130 * (1 - sm(.2, 1.0, t)) + 200 * sm(1.7, 2.4, t) if t < 2.4 else None), OUT
+    return dict(mains=1 - sm(.7, .95, t)), WIDE if KEY else TRAYCAM
 
 
 def s_key(t):
-    return dict(mains=0, battery=0, key_in=max(.001, sm(.2, 1.3, t)), key=u.home + (MO["key"][-1][0] - u.home) * sm(1.6, 3.2, t),
-                hook=0), KEYHOLE
-
-
-def s_lever(t):
-    k, h = track("key", .5, 2.6, t)
-    return dict(mains=0, battery=0, key_in=1, key=k, hook=h), NEAR
+    return dict(mains=0, key_in=max(.001, sm(.2, 1.3, t)), key=u.home + (MO["key"][-1][0] - u.home) * sm(1.6, 3.2, t)), KEYHOLE
 
 
 def s_open(t):
-    k = MO["key"][-1][0]
-    return dict(mains=0, battery=0, key_in=1, key=k, hook=p.travel, door=42 * sm(.4, 2.4, t)), OUTFAR
+    return dict(mains=0, key_in=1, key=MO["key"][-1][0], hook=p.travel, door=42 * sm(.4, 2.4, t)), OUTFAR
 
 
-def s_inside(t):
-    return dict(mains=0, battery=0, hook=p.travel * sm(.7, 2.0, t)), NEAR
+def s_servo(mains):
+    def f(t):
+        f, h = track("unlock", .5, 2.6, t)
+        return dict(mains=mains, fork=f, hook=h, opened=float(t > .5)), NEAR
+    return f
 
 
-SHOTS = [("Normal day: mains power runs the lock and keeps the backup charged.", s_normal, 2.8),
-         ("Mains power fails. The backup supply carries on.", s_cut, 2.6),
-         ("Outside, the normal card still works.", s_card, 2.3),
-         ("The servo lifts the hook, then moves out of the way.", s_servo, 3.6),
-         ("It locks again the same way, still on the backup.", s_relock, 3.2),
-         ("Many hours later the backup is empty too.", s_empty, 2.4),
-         ("Now the card does nothing.", s_dead, 2.6),
-         ("Emergency: a key, from outside.", s_key, 3.6),
-         ("Inside, the key turns a lever that lifts the hook. No electricity.", s_lever, 3.8),
-         ("The door opens.", s_open, 3.2),
-         ("Getting out never needs a key or power: just lift the hook.", s_inside, 3.2)]
+def s_relock(mains):
+    def f(t):
+        f, h = track("lock", .4, 2.4, t)
+        return dict(mains=mains, fork=f, hook=h, opened=float(t < .4)), NEAR
+    return f
+
+
+def s_dead(t):
+    return dict(mains=0, card=130 * (1 - sm(.2, 1.0, t)) + 200 * sm(1.7, 2.4, t) if t < 2.4 else None), OUT
+
+
+def s_lever(t):
+    k, h = track("key", .5, 3.0, t)
+    return dict(mains=0, key_in=1, key=k, hook=h), NEAR
+
+
+def s_hand(t):
+    return dict(mains=0, hook=p.travel * sm(.7, 2.0, t)), NEAR
+
+
+def s_card(t):
+    return dict(mains=0, card=130 * (1 - sm(.3, 1.3, t)), lit=1), OUT
+
+
+def s_peg(t):
+    return dict(mains=0, battery=0, hook=p.travel * sm(2.4, 3.6, t), peg_out=42 * sm(.5, 1.5, t), peg_away=260 * sm(1.5, 2.3, t)), NEAR
+
+
+if KEY:
+    SHOTS = [("Normal day: the servo lifts the hook, then parks the green fork out of the way.", s_servo(1), 3.8),
+             ("It locks again and parks. A magnet holds the hook at each end.", s_relock(1), 3.4),
+             ("Power cut.", s_cut, 2.0),
+             ("The card does nothing.", s_dead, 2.6),
+             ("Emergency: a key, from outside.", s_key, 3.6),
+             ("The lever lifts the hook. The green fork stays still: the key never pushes the servo.", s_lever, 4.4),
+             ("The door opens.", s_open, 3.0),
+             ("Getting out: lift the hook by hand. No key, no power.", s_hand, 3.0)]
+else:
+    SHOTS = [("The adapter runs the lock and charges the battery at the same time.", lambda t: (dict(), TRAYCAM), 3.0),
+             ("Power cut: the battery takes over by itself.", s_cut, 2.8),
+             ("The card still works.", s_card, 2.3),
+             ("The original lock, with the original fork and magnets.", s_servo(0), 3.6),
+             ("It locks again the same way.", s_relock(0), 3.2),
+             ("Battery empty? From inside: pull the red peg, lift the hook.", s_peg, 4.4)]
 
 
 def timeline():
@@ -242,7 +266,7 @@ def unique(tl):
     return [seen.setdefault(json.dumps([{k: None if v is None else round(v, 2) for k, v in a[2].items()}, a[3]], sort_keys=True), i) for i, a in enumerate(tl)]
 
 
-GROUP = {"hook": "hook", "fork": "fork", "key": "lever", "key_in": "key", "card": "card"}
+GROUP = {"hook": "hook", "fork": "fork", "key": "lever", "key_in": "key", "card": "card", "peg_out": "peg", "peg_away": "peg"}
 
 
 def moving_box(shot):
@@ -297,7 +321,7 @@ def film(src, path):
         d.rounded_rectangle((960 - wd / 2 - 28, 968, 960 + wd / 2 + 28, 1034), 14, fill=(18, 22, 30, 215))
         d.text((960, 1001), cap, font=font, fill="white", anchor="mm")
         x = 48
-        for name, on, words in (("Mains", ps.get("mains", 1) > .5, ("ON", "OFF")), ("Backup", ps.get("battery", 1) > .5, ("OK", "EMPTY"))):
+        for name, on, words in [("Mains", ps.get("mains", 1) > .5, ("ON", "OFF")), ("Battery", ps.get("battery", 1) > .5, ("OK", "EMPTY"))][:1 if KEY else 2]:
             tx = f"{name}: {words[0] if on else words[1]}"
             w = d.textlength(tx, font=small)
             d.rounded_rectangle((x, 40, x + w + 66, 92), 12, fill=(18, 22, 30, 215))
@@ -309,28 +333,31 @@ def film(src, path):
     assert ff.wait() == 0
 
 
-STILLS = {"backup_and_lock": (dict(), WIDE), "key_lifting_hook": (dict(mains=.8, battery=0, key_in=1, key=MO["key"][47][0], hook=MO["key"][47][1]), NEAR),
-          "outside_key": (dict(mains=.8, battery=0, key_in=.45), KEYHOLE), "at_rest": (dict(), NEAR)}
+if KEY:
+    STILLS = {"key_lifting_hook": (dict(mains=.8, key_in=1, key=MO["key"][47][0], hook=MO["key"][47][1]), NEAR),
+              "outside_key": (dict(mains=.8, key_in=.45), KEYHOLE)}
+else:
+    STILLS = {"battery_and_lock": (dict(), WIDE), "battery_tray": (dict(), TRAYCAM)}
 
 
 def main():
-    cmd = sys.argv[1]
+    cmd = sys.argv[2]
     tl = timeline(); un = unique(tl)
     if cmd == "info":
         print(len(tl), len(tl) / FPS, len(set(un))); return
     if cmd == "film":
-        film(sys.argv[2], sys.argv[3]); return
+        film(sys.argv[3], sys.argv[4]); return
     build()
-    out = Path(sys.argv[2]); out.mkdir(parents=True, exist_ok=True)
+    out = Path(sys.argv[3]); out.mkdir(parents=True, exist_ok=True)
     sc = bpy.context.scene
     if cmd == "stills":
         sc.cycles.samples = 32
         for k, (ps, cam) in STILLS.items():
-            if len(sys.argv) > 3 and k not in sys.argv[3:]:
+            if len(sys.argv) > 4 and k not in sys.argv[4:]:
                 continue
             pose(**ps); S.look(*cam); S.render(out / f"{k}.png")
         return
-    part, parts = int(sys.argv[3]), int(sys.argv[4])
+    part, parts = int(sys.argv[4]), int(sys.argv[5])
     sc.cycles.samples, sc.cycles.use_adaptive_sampling = 8, False
     sc.render.image_settings.color_mode = "RGBA"
     firsts, boxes = {}, {}
