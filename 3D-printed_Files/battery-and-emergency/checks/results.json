@@ -174,7 +174,7 @@
   "lever-key plate, whole turn": 0.0,
   "lever-back plate, whole turn": 0.0,
   "key plate-ring": 0.0,
-  "supply-tray": 0.0,
+  "battery and boards-tray": 0.0,
   "tray-lock": 0.0,
   "self test: 6 degrees past the stop is a clash": true
  },
@@ -194,6 +194,10 @@
   "arm_bending_MPa": 4.7,
   "key_torque_at_stop_Nm": 0.31
  },
+ "fork_blocks_key_only_between_deg": [
+  -28.0,
+  32.2
+ ],
  "key_reach": {
   "hook must reach": 75.2,
   "smallest hook angle over door errors": 76.3,

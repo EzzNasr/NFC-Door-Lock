@@ -1,10 +1,10 @@
-"""Battery holder and outside key release for the magnetic hook lock: parametric CAD (CadQuery).
+"""Outside key release and battery holder for the magnetic hook lock: parametric CAD (CadQuery).
 
 Uses the lock in ../../magnetic-hook-lock/cad/lock.py and the same axes: x = from the hook pivot
 towards the door, y = up, z = out of the wall into the room. That lock's files are not changed;
 the parts that need a new shape are made here as variants.
 
-    python upgrade.py         write ../stl and ../step
+    python upgrade.py         write ../iteration-1-key and ../iteration-2-battery
 """
 import math
 import sys
@@ -53,11 +53,13 @@ class U:
     park: float = 40.0
     f_lock: float = -28.0
     f_unlock: float = 120.2
-    # backup supply (measure the one you buy)
-    ups_l: float = 116.0
-    ups_w: float = 60.0
-    ups_h: float = 26.0
-    ups_fit: float = 1.5
+    # battery tray (measure your battery and boards)
+    bat_l: float = 72.0          # one protected 18650 pack with wires
+    bat_w: float = 20.0
+    bat_h: float = 20.0
+    brd_w: float = 32.0          # bay for the charger, switch-over and booster boards
+    bay_l: float = 82.0
+    bay_h: float = 24.0
     wall: float = 2.6
 
 
@@ -225,50 +227,68 @@ def tail_bar():
     return box(C[0] - 3, C[0] + 3, C[1] - 1.1, C[1] + 1.1, -8, u.z_fl + 24)
 
 
-# ---- tray for the backup supply --------------------------------------------------
-def ups_tray():
-    """Open tray on the wall. Drawn with its back on z = 0, long side along x, centred."""
-    L, W, H, t = u.ups_l + 2 * u.ups_fit, u.ups_w + 2 * u.ups_fit, u.ups_h, u.wall
-    b = box(-L / 2 - t, L / 2 + t, -W / 2 - t, W / 2 + t, 0, H + 6 + t).edges("|Z").fillet(4)
-    b = b.cut(box(-L / 2, L / 2, -W / 2, W / 2, 3, H + 60))            # supply rests on ribs, 4 mm air behind it
-    for x in (-L / 2 + 14, 0, L / 2 - 14):
-        b = b.union(box(x - 2, x + 2, -W / 2, W / 2, 3, 7))
-    # air slots in the long sides, wide cable openings in the short sides
-    for i in range(-4, 5):
-        b = b.cut(box(i * 11 - 2.5, i * 11 + 2.5, -W, W, 9, H))
-    b = b.cut(box(-L, L, -W / 2 + 8, W / 2 - 8, 9, H + 60))
-    # wall screws
+# ---- tray for the battery and its boards -------------------------------------------
+def battery_tray():
+    """Two bays with a wall between: battery on one side, warm boards on the other. Back on z = 0, centred."""
+    t, L, H = u.wall, u.bay_l, u.bay_h
+    bw = u.bat_w + 2.0
+    W = bw + 3.0 + u.brd_w
+    z1 = 3 + 4 + H
+    b = box(-L / 2 - t, L / 2 + t, -W / 2 - t, W / 2 + t, 0, z1).edges("|Z").fillet(4)
+    b = b.cut(box(-L / 2, L / 2, -W / 2, W / 2, 3, z1 + 1))
+    yw = -W / 2 + bw                                                # battery below, boards above: heat rises away
+    b = b.union(box(-L / 2 - 1, L / 2 + 1, yw, yw + 3, 2, z1 - 4))
+    for x in (-L / 2 + 12, 0, L / 2 - 12):
+        b = b.union(box(x - 2, x + 2, -W / 2 - 1, W / 2 + 1, 2, 7))    # ribs: 4 mm of air behind everything
+    for i in range(-3, 4):
+        b = b.cut(box(i * 11 - 2.5, i * 11 + 2.5, -W, W, 9, H))        # air slots, through all three long walls
+    for y0, y1 in ((-W / 2 + 6, yw - 6), (yw + 8, W / 2 - 8)):
+        b = b.cut(box(-L, L, y0, y1, 9, z1 + 1))                     # cable openings
     for x in (-L / 4, L / 4):
-        b = b.cut(cyl(x, 0, -1, 9, 4.5)).cut(cyl(x, 0, 2.0, 9, 9))
-    # posts for the strap
+        y = yw + 3 + u.brd_w / 2
+        b = b.cut(cyl(x, y, -1, 9, 4.5)).cut(cyl(x, y, 1.8, 3.5, 9))
     for s in (-1, 1):
         y = s * (W / 2 + t + 4)
-        b = b.union(cyl(0, y, 0, H + 6 + t, 10)).union(box(-5, 5, min(y, s * W / 2 + s * 0.5), max(y, s * W / 2 + s * 0.5), 0, H + 6 + t))
-        b = b.cut(cyl(0, y, H - 8, H + 30, 2.6))
+        b = b.union(cyl(0, y, 0, z1, 10)).union(box(-5, 5, min(y, s * (W / 2 + 0.5)), max(y, s * (W / 2 + 0.5)), 0, z1))
+        b = b.cut(cyl(0, y, H - 8, z1 + 1, 2.6))
     return b
 
 
-def ups_strap():
-    W, t = u.ups_w + 2 * u.ups_fit, u.wall
-    z = u.ups_h + 6 + t
-    y = W / 2 + t + 4
+def _tray_w():
+    return u.bat_w + 2.0 + 3.0 + u.brd_w
+
+
+def battery_strap():
+    y, z = _tray_w() / 2 + u.wall + 4, 7 + u.bay_h
     s = box(-6, 6, -y, y, z, z + 3).union(cyl(0, y, z, z + 3, 12)).union(cyl(0, -y, z, z + 3, 12))
     for q in (-1, 1):
         s = s.cut(cyl(0, q * y, z - 1, z + 4, 3.4))
     return s
 
 
-def ups_body():
-    return box(-u.ups_l / 2, u.ups_l / 2, -u.ups_w / 2, u.ups_w / 2, 7, 7 + u.ups_h).edges("|Z").fillet(6).edges(">Z").fillet(2)
+def battery():
+    y = -_tray_w() / 2 + 1 + u.bat_w / 2
+    return cq.Workplane("YZ", origin=(-u.bat_l / 2, y, 7.1 + u.bat_h / 2)).circle(min(u.bat_w, u.bat_h) / 2 - 0.2).extrude(u.bat_l)
 
 
-NEW = {"lift_bar": lift_bar, "key_plate": key_plate, "key_hub": key_hub, "key_lever": key_lever, "key_cap": key_cap,
-       "ups_tray": ups_tray, "ups_strap": ups_strap}
+def boards():
+    """Charger, switch-over and booster, as plain blocks."""
+    y = _tray_w() / 2 - u.brd_w / 2
+    out = None
+    for x0, x1, h in ((-39, -11, 5), (-8, 6, 4), (9, 39, 7)):
+        q = box(x0, x1, y - 9, y + 9, 7.1, 7.1 + h)
+        out = q if out is None else out.union(q)
+    return out
+
+
+NEW = {"lift_bar": lift_bar, "key_plate": key_plate, "key_hub": key_hub, "key_lever": key_lever, "key_cap": key_cap}
+BATTERY = {"battery_tray": battery_tray, "battery_strap": battery_strap}
 CHANGED = {"base": base, "front_plate": front_plate, "hook": hook, "fork": fork, "servo_bracket": servo_bracket}
 SAME = {"release_peg": lock.peg, "ring": lock.ring}
 PIVOT_TURNS = not hasattr(lock, "bolt")      # newer lock: a rod that turns with the hook
 BOUGHT = {"servo": lock.servo, "horn": lock.horn, "bolt": lock.rod if PIVOT_TURNS else lock.bolt, "bar_screws": bar_screw, "cylinder": cylinder,
-          "tail_bar": tail_bar, "ups_body": ups_body}
+          "tail_bar": tail_bar}
+IN_TRAY = {"battery": battery, "boards": boards}
 TRAY_AT = (-190.0, 20.0, 0.0)               # in the assembly, beside the lock
 MOVES = {"fork": u.park, "horn": u.park, "key_hub": u.home, "key_lever": u.home, "tail_bar": u.home, "key_cap": u.home}
 
@@ -278,7 +298,7 @@ def placed(name, s):
         return s.rotate((0, 0, 0), (0, 0, 1), MOVES[name])
     if name in MOVES:
         return turn(s, MOVES[name])
-    if name.startswith("ups"):
+    if name in BATTERY or name in IN_TRAY:
         return s.translate(TRAY_AT)
     return s
 
@@ -292,17 +312,16 @@ def print_pose(name, s):
     return s.translate((-(b.xmin + b.xmax) / 2, -(b.ymin + b.ymax) / 2, -b.zmin))
 
 
-def main():
-    root = Path(__file__).resolve().parent.parent
-    printed = {**CHANGED, **NEW, **SAME}
-    shapes = {k: f() for k, f in {**printed, **BOUGHT}.items()}
+def write(folder, title, printed, others):
+    """STL and STEP of the printed parts, and one assembly, for both sides."""
+    root = Path(__file__).resolve().parent.parent / folder
+    shapes = {k: f() for k, f in {**printed, **others}.items()}
     for k in printed:
-        v = shapes[k].val()
-        assert len(shapes[k].solids().vals()) == 1 and v.isValid(), k
+        assert len(shapes[k].solids().vals()) == 1 and shapes[k].val().isValid(), k
     for hand, sx in lock.HANDS.items():
         for d in ("stl", "step"):
             (root / d / hand).mkdir(parents=True, exist_ok=True)
-        asm = cq.Assembly(name="hook_lock_with_backup_" + hand.replace("-", "_"))
+        asm = cq.Assembly(name=title + "_" + hand.replace("-", "_"))
         for k, s in shapes.items():
             m = placed(k, s)
             asm.add(m if sx == 1 else m.mirror("YZ"), name=k)
@@ -313,7 +332,12 @@ def main():
         asm.export(str(root / "step" / hand / "assembly_locked.step"))
     for k in printed:
         b = print_pose(k, shapes[k]).val().BoundingBox()
-        print(f"{k:14s} {b.xlen:6.1f} x {b.ylen:6.1f} x {b.zlen:5.1f} mm   {shapes[k].val().Volume()/1000:6.1f} cm3")
+        print(f"{folder}  {k:14s} {b.xlen:6.1f} x {b.ylen:6.1f} x {b.zlen:5.1f} mm   {shapes[k].val().Volume()/1000:6.1f} cm3")
+
+
+def main():
+    write("iteration-1-key", "hook_lock_with_key", {**CHANGED, **NEW, **SAME}, BOUGHT)
+    write("iteration-2-battery", "battery_tray", BATTERY, IN_TRAY)
 
 
 if __name__ == "__main__":

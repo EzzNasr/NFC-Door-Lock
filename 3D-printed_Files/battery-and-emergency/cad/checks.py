@@ -29,7 +29,7 @@ PARK_ERR = 2.5                               # degrees, servo parking error to s
 
 @lru_cache(None)
 def M():
-    parts = {**up.CHANGED, **up.NEW, **up.SAME, **up.BOUGHT}
+    parts = {**up.CHANGED, **up.NEW, **up.BATTERY, **up.SAME, **up.BOUGHT, **up.IN_TRAY}
     m = {}
     for k, f in parts.items():
         s = f()
@@ -130,8 +130,8 @@ def job_fixed(_):
     pl, lv = a["key_plate"], lever(u.home)
     return {"lever-key plate, whole turn": max(hit(lever(f), pl) for f in np.arange(u.home, u.end - 0.1, -3)),
             "lever-back plate, whole turn": max(hit(lever(f), a["cylinder"]) for f in np.arange(u.home, u.end - 0.1, -6)),
-            "key plate-ring": hit(pl, a["ring"]), "supply-tray": hit(a["ups_body"], a["ups_tray"] + a["ups_strap"]),
-            "tray-lock": hit(a["ups_tray"].translate(list(up.TRAY_AT)), a["frame_side"]),
+            "key plate-ring": hit(pl, a["ring"]), "battery and boards-tray": hit(a["battery"] + a["boards"], a["battery_tray"] + a["battery_strap"]),
+            "tray-lock": hit((a["battery_tray"] + a["battery_strap"]).translate(list(up.TRAY_AT)), a["frame_side"]),
             "self test: 6 degrees past the stop is a clash": hit(lever(u.end - 6), pl) > 1 and hit(lever(u.home + 6), pl) > 1}
 
 
@@ -194,6 +194,8 @@ def main():
                      "arm_stiffness_N_per_mm": round(k_arm, 2), "largest_overtravel_deg": round(over, 1),
                      "arm_force_at_overtravel_N": round(f_over, 1), "arm_bending_MPa": round(f_over * u.arm / (t * w**2 / 6), 1),
                      "key_torque_at_stop_Nm": round(f_over * u.arm / 1e3, 2)}
+    # where the parked fork is not: positions passed during a servo move in which it would stop the key
+    res["fork_blocks_key_only_between_deg"] = [u.f_lock, round(p.travel - eps - u.play, 1)]
     lim = {"hook must reach": round(p.travel - eps, 1), "smallest hook angle over door errors": min(q["hook_would_reach_deg"] for q in res["key_lifts_hook"])}
     res["key_reach"] = {**lim, "ok": lim["smallest hook angle over door errors"] >= lim["hook must reach"]}
     fork_lo = p.travel - eps + u.play
