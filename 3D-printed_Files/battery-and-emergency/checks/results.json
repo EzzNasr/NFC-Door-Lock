@@ -1,0 +1,217 @@
+{
+ "servo_moves_hook_worst_overlap_mm3": {
+  "hook-frame_side": 0.001,
+  "peg-frame_side": 0,
+  "hook-ring": 0,
+  "peg-ring": 0,
+  "hook-key_plate": 0,
+  "peg-key_plate": 0,
+  "hook-lever at rest": 0,
+  "hook-key plate, door off": 0,
+  "fork-frame_side": 0,
+  "fork-peg": 0,
+  "fork-hook": 0,
+  "fork-lever at rest": 0
+ },
+ "fork_parked_hook_moves_0_to_80_overlap_mm3": {
+  "-2.5": 0.0,
+  "0": 0.0,
+  "2.5": 0.0
+ },
+ "key_lifts_hook": [
+  {
+   "door_off_mm": [
+    -3.0,
+    -4.0,
+    -2.0
+   ],
+   "hook_would_reach_deg": 80.1,
+   "overlap_mm3": 0.0,
+   "contact_radius_mm": [
+    40.7,
+    87.9
+   ]
+  },
+  {
+   "door_off_mm": [
+    -3.0,
+    -4.0,
+    5.0
+   ],
+   "hook_would_reach_deg": 80.1,
+   "overlap_mm3": 0.0,
+   "contact_radius_mm": [
+    40.7,
+    87.9
+   ]
+  },
+  {
+   "door_off_mm": [
+    -3.0,
+    4.0,
+    -2.0
+   ],
+   "hook_would_reach_deg": 80.9,
+   "overlap_mm3": 0.0,
+   "contact_radius_mm": [
+    45.3,
+    95.8
+   ]
+  },
+  {
+   "door_off_mm": [
+    -3.0,
+    4.0,
+    5.0
+   ],
+   "hook_would_reach_deg": 80.9,
+   "overlap_mm3": 0.0,
+   "contact_radius_mm": [
+    45.3,
+    95.8
+   ]
+  },
+  {
+   "door_off_mm": [
+    3.0,
+    -4.0,
+    -2.0
+   ],
+   "hook_would_reach_deg": 76.3,
+   "overlap_mm3": 0.0,
+   "contact_radius_mm": [
+    45.7,
+    89.5
+   ]
+  },
+  {
+   "door_off_mm": [
+    3.0,
+    -4.0,
+    5.0
+   ],
+   "hook_would_reach_deg": 76.3,
+   "overlap_mm3": 0.0,
+   "contact_radius_mm": [
+    45.7,
+    89.5
+   ]
+  },
+  {
+   "door_off_mm": [
+    3.0,
+    4.0,
+    -2.0
+   ],
+   "hook_would_reach_deg": 77.4,
+   "overlap_mm3": 0.0,
+   "contact_radius_mm": [
+    50.2,
+    97.2
+   ]
+  },
+  {
+   "door_off_mm": [
+    3.0,
+    4.0,
+    5.0
+   ],
+   "hook_would_reach_deg": 77.4,
+   "overlap_mm3": 0.0,
+   "contact_radius_mm": [
+    50.2,
+    97.2
+   ]
+  },
+  {
+   "door_off_mm": [
+    0,
+    0,
+    0
+   ],
+   "hook_would_reach_deg": 78.7,
+   "overlap_mm3": 0.0,
+   "contact_radius_mm": [
+    45.5,
+    92.6
+   ]
+  }
+ ],
+ "door_opens_overlap_mm3": [
+  {
+   "lever_deg": -60.0,
+   "door_z": -2.0,
+   "overlap": 0
+  },
+  {
+   "lever_deg": -60.0,
+   "door_z": 5.0,
+   "overlap": 0
+  },
+  {
+   "lever_deg": -180,
+   "door_z": -2.0,
+   "overlap": 0
+  },
+  {
+   "lever_deg": -180,
+   "door_z": 5.0,
+   "overlap": 0
+  }
+ ],
+ "still_locks_with_door_off_10_10_8": [
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true,
+  true
+ ],
+ "key_back_to_rest_hook_up_overlap_mm3": 0.0,
+ "fixed_parts": {
+  "lever-key plate, whole turn": 0.0,
+  "lever-back plate, whole turn": 0.0,
+  "key plate-ring": 0.0,
+  "supply-tray": 0.0,
+  "tray-lock": 0.0,
+  "self test: 6 degrees past the stop is a clash": true
+ },
+ "forces": {
+  "hook_mass_g": 46.7,
+  "pull_in_range_deg": 4.8,
+  "servo_needed_to_unlock_Nm": 0.0547,
+  "servo_needed_to_lock_Nm": 0.0407,
+  "servo_usable_Nm": 0.088,
+  "servo_margin_on_usable": 1.61,
+  "raised_magnet_over_weight": 9.6,
+  "key_torque_needed_Nm": 0.059,
+  "largest_push_on_bar_N": 0.69,
+  "arm_stiffness_N_per_mm": 2.67,
+  "largest_overtravel_deg": 0.9,
+  "arm_force_at_overtravel_N": 3.6,
+  "arm_bending_MPa": 4.7,
+  "key_torque_at_stop_Nm": 0.31
+ },
+ "key_reach": {
+  "hook must reach": 75.2,
+  "smallest hook angle over door errors": 76.3,
+  "ok": true
+ },
+ "fork": {
+  "lock_deg": -28.0,
+  "park_deg": 40.0,
+  "unlock_deg": 120.2,
+  "servo_range_used_deg": 148.2,
+  "unlock_window_deg": [
+   118.2,
+   123.0
+  ],
+  "hook_pushed_down_to_deg": 15.0,
+  "hook_free_when_parked_deg": [
+   -3.0,
+   83.0
+  ]
+ }
+}
