@@ -1,0 +1,72 @@
+(footprint "SW1"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(property "Reference" "SW1"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "709d7ac2-f77f-4c57-97e4-bde7c5b68bd0")
+		(effects
+			(font
+				(size 0.9 0.9)
+				(thickness 0.14)
+			)
+		)
+	)
+	(property "Value" "rocker switch, 2 wires"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "9a5cedf5-44de-4284-ba86-ee957bef19d6")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "60172480-b031-4275-b03d-63d7a927b484")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "20e9de9c-9e1e-496c-b157-ea8d4c209c5e")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole exclude_from_pos_files)
+	(pad "1" thru_hole circle
+		(at 0 0)
+		(size 3 3)
+		(drill 1.5)
+		(layers "B.Cu" "B.Mask")
+		(remove_unused_layers no)
+		(uuid "5724e5fc-6b35-4317-b73e-1c50d752870a")
+	)
+	(pad "2" thru_hole circle
+		(at -5.08 0)
+		(size 3 3)
+		(drill 1.5)
+		(layers "B.Cu" "B.Mask")
+		(remove_unused_layers no)
+		(uuid "b04f6b5b-4afb-42eb-afd9-1bc75092b1ef")
+	)
+	(embedded_fonts no)
+)

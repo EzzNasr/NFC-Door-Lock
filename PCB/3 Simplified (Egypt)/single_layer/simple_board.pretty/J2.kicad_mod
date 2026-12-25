@@ -1,0 +1,64 @@
+(footprint "J2"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(property "Reference" "J2"
+		(at 0 0 0)
+		(layer "F.SilkS")
+		(hide yes)
+		(uuid "cc22a466-5230-4bb7-a97d-50623b1f1e2b")
+		(effects
+			(font
+				(size 0.9 0.9)
+				(thickness 0.14)
+			)
+		)
+	)
+	(property "Value" "USB-C breakout - (GND)"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "56f24740-b739-434e-9913-0361b2bc8244")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "e7c5a36d-8558-48c8-91a3-24a0b80a7135")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "513f5825-044d-40d2-a490-f46a85e42e66")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole exclude_from_pos_files)
+	(pad "1" thru_hole circle
+		(at 0 0)
+		(size 3 3)
+		(drill 1.5)
+		(layers "B.Cu" "B.Mask")
+		(remove_unused_layers no)
+		(uuid "1be0ebed-0cd9-4dd7-89d7-5519255a3f9b")
+	)
+	(embedded_fonts no)
+)
