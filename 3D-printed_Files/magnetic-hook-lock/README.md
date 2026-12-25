@@ -15,8 +15,11 @@ Apple Pay has no code of its own: it would go through the bank card reading and 
 
 ## How it works
 - The orange **hook** swings on a steel M4 rod in the base on the frame. The yellow **ring** is on the door.
-- The green **fork** on the servo has two fingers around the red peg. The gap between them is wide on purpose: the fork only
-  has to push the hook most of the way. A magnet at each end pulls it home and holds it, so the servo can switch off.
+- The servo turns a small **motor disc**. Three pairs of magnets make the green **fork** follow it. Nothing else joins the two.
+- The fork has two fingers around the red peg. The gap between them is wide on purpose: the fork only has to push the hook most of
+  the way. A magnet at each end pulls it home and holds it, so the servo can switch off.
+- If the hook is moved by the key or gets stuck, the magnets slide apart and the servo is not forced. They line up again by themselves
+  the next time the servo passes. [Short video](media/magnet_link.mp4) (8 s).
 - When someone pushes the door, the ring's back plate presses on the hook. The hook presses on the front plate and base, which are
   screwed to the frame. The push is in line with the pivot, so it does not turn the hook or load the servo.
 - The ring's front bar and funnel guide the hook in. The back plate does the holding.
@@ -28,6 +31,8 @@ Apple Pay has no code of its own: it would go through the bank card reading and 
 ![Locked with the door out of line](media/misaligned_locked.jpg)
 
 *Still locked with the door 8 mm low, 8 mm towards the room and 7 mm sideways.*
+
+*The older videos show the fork as one piece, before the magnet link was added. The movement is the same.*
 
 ### Why this version
 
@@ -51,7 +56,9 @@ Both ways are fully mechanical. They need no power, no servo and no working code
 - Turning the key 90 degrees pushes the arm on the rod, and the hook swings up. The magnet then holds it up.
 - **Turn the key back before you take it out.** The hook cannot lock again until you do.
 - In normal use the hook, rod and arm turn freely and the key stays still.
-- If the servo is dead or stuck on, the key turns it too. That takes more force, and a jammed servo's plastic gears may break.
+- The key does not force the servo: the magnet link slips instead, even if the servo is stuck or jammed.
+- **After using the key, tap a card twice:** once to "unlock", so the magnets line up again, and once to lock. The firmware cannot tell that the
+  key was used, so until then it may show "locked" while the hook is up. This also applies after a power cut.
 
 The box is held by screws on the outside, so somebody with tools can remove it. Plug the screw holes or use one-way screws.
 Keep a spare key outside the house, and try both ways before you rely on the lock.
@@ -64,7 +71,7 @@ The parts are sized for an ordinary door that opens **into** the room where the 
 | Flat, solid frame beside the door | 90 mm wide, 90 mm high |
 | Gap between door and frame | 3 mm |
 | Step between door face and frame face, door closed | 0 mm |
-| Free depth in front of the frame (nearby wall, furniture) | 65 mm |
+| Free depth in front of the frame (nearby wall, furniture) | 71 mm |
 | Free door area beside the edge, clear of the handle | 75 mm wide, 60 mm high |
 | Thickness of solid wood behind the frame face | 33 mm for the 60 mm screws |
 | Frame thickness, room face to outside face | 100 mm (`wall`). Only the rod length depends on it: thickness + 44 mm |
@@ -80,25 +87,25 @@ Pick the folder by where the frame is **when you look at the closed door from in
 
 | Printed part | Qty |
 |---|---|
-| `base`, `front_plate`, `hook`, `fork`, `release_peg`, `servo_bracket`, `ring`, `key_box`, `key_plate`, `key_arm` | 1 each |
+| `base`, `front_plate`, `hook`, `fork`, `motor_disc`, `release_peg`, `servo_bracket`, `ring`, `key_box`, `key_plate`, `key_arm` | 1 each |
 
 | Bought part | Qty |
 |---|---|
 | SG90-type servo with its two-arm horn and small screws | 1 |
-| Disc magnet 6 x 3 mm, N35 | 6 |
+| Disc magnet 6 x 3 mm, N35 | 12 |
 | M4 threaded rod, stainless, cut to frame thickness + 44 mm (the pivot, and the link to the key) | 1 |
 | M4 plain nut | 4 |
 | Cam lock, 90 degree turn, 19 mm barrel with 16 mm flats, 20 mm from head to cam. Straight cam 12 to 16 mm wide, 24 to 34 mm from centre to end | 1 |
 | Wood screw 4 x 60 mm, for the outside box | 4 |
 | Countersunk wood screw 3.5 x 16 mm, for the key plate | 3 |
-| M3 x 30 screw | 3 |
+| M3 x 35 screw | 3 |
 | Wood screw 4 x 60 mm, for the frame | 4 |
 | Countersunk wood screw 3.5 x 16 mm, for the ring | 3 |
 | Glue for the magnets, thread lock for the nut | |
 
 ## Print settings
 - PETG, 0.2 mm layers, 0.4 mm nozzle. No supports. The STL files already lie the right way up.
-- `hook`, `front_plate`, `fork`, `ring`: 100 % infill. The strength figures assume solid parts.
+- `hook`, `front_plate`, `fork`, `motor_disc`, `ring`: 100 % infill. The strength figures assume solid parts.
 - `key_arm`: 100 % infill.
 - `base`, `servo_bracket`, `release_peg`, `key_box`, `key_plate`: 4 walls, 40 % infill.
 - Print `release_peg` first and try a magnet in its end. If it is tight or loose, change `mag_fit`.
@@ -110,19 +117,21 @@ Pick the folder by where the frame is **when you look at the closed door from in
 2. **Pivot.** Put two nuts on the rod and tighten them hard against each other, so the end of the rod stands 5.4 mm out of the
    outer nut. Add thread lock. Slide the long end through the hook from the room side, so both nuts sit in its hex pocket, then
    through the base. Add the front plate. The hook must swing freely under its own weight, and the rod must turn with it.
-3. **Servo.** Set the angles below in `config.h` and power up, so the servo turns to its locked angle. Push the servo into the bracket
-   from the front and screw it down. Hold the fork so its fingers point straight away from the servo body, press the horn on
-   through the fork as close to that as the teeth allow, and fit the horn's screws.
-4. Fix the bracket to the front plate with the three M3 screws. They go through into the base.
-5. **Frame.** Drill a 10 mm hole straight through the frame, 60 mm from the door's edge. Drill from both sides if you can. Pass the
+3. **Magnet link.** Glue three magnets into `motor_disc` and three into `fork`, flush with the surface, so that every pair pulls together. Put
+   a little silicone grease on the raised ring in the middle. Put the fork on the disc: it must snap into one position and turn freely when forced.
+4. **Servo.** Set the angles below in `config.h` and power up, so the servo turns to its locked angle. Push the servo into the bracket
+   from the front and screw it down. Lay the horn in the slot in `motor_disc`. Hold it so the fork's fingers point straight away from the
+   servo body, press it on as close to that as the teeth allow, and fit the horn's screws. The middle screw goes in through the hole in the disc.
+5. Fix the bracket to the front plate with the three M3 screws. They go through into the base.
+6. **Frame.** Drill a 10 mm hole straight through the frame, 60 mm from the door's edge. Drill from both sides if you can. Pass the
    rod through it and screw the lock to the frame with the edge of the base level with the frame's edge, 3 mm from the door.
-6. **Ring.** Close the door, lower the hook and hold the ring so the hook hangs in the middle of it, about 11 mm above its top edge.
+7. **Ring.** Close the door, lower the hook and hold the ring so the hook hangs in the middle of it, about 11 mm above its top edge.
    Screw it to the door.
-7. Push in the red peg, then lock and unlock a few times and fine-tune the angles as below.
+8. Push in the red peg, then lock and unlock a few times and fine-tune the angles as below.
 
-8. **Outside.** Slide `key_plate` over the rod and screw it down where the rod turns freely. Add a nut, `key_arm` and the last nut. With
+9. **Outside.** Slide `key_plate` over the rod and screw it down where the rod turns freely. Add a nut, `key_arm` and the last nut. With
    the hook locked, point the arm straight at the door and tighten the two nuts against each other through the arm, with thread lock.
-9. Fit the cam lock in `key_box`. With the key out, its cam must point 45 degrees below the line to the door. Fit the box over the
+10. Fit the cam lock in `key_box`. With the key out, its cam must point 45 degrees below the line to the door. Fit the box over the
    plate, screw it down, and try the key with the servo unplugged.
 
 ## Servo angles
@@ -153,13 +162,16 @@ Calculated from the real part shapes by [`cad/checks.py`](cad/checks.py). Full r
 | Servo torque needed | under 0.088 N m | 0.050 N m to unlock, 0.041 N m to lock |
 | Magnet force, locked / raised | | 0.7 N / 1.1 N |
 | Raised hook: magnet against its weight | over 3 | 11.4 times |
-| Servo position error allowed | | 2.7 degrees each way |
+| Servo position error allowed | | 3.1 degrees each way |
+| Magnet link: grip against the most the hook needs | over 1.5 | 1.9 times (0.096 N m) |
+| Magnet link: slips before the servo stalls | under 0.177 N m | 0.118 N m at most |
+| Magnet link: lines up again after the key or a jam | | to about 1 degree |
 | Hook at a 200 N push on the door | over 1.5 | factor 2.0 |
 | Front plate at 200 N | over 1.5 | factor 3.7 |
 | M4 rod, 200 N sideways | over 1.5 | factor 5.3 |
 | Key: hook angle reached | over 74.5 degrees | 79 to 80 degrees |
 | Key: arm touching the cam or box in normal use | none | none |
-| Key: torque with the servo stuck at full force | under 0.74 N m (rod) | 0.23 N m, plus the friction of its gears |
+| Key: torque with the servo holding still | under 0.74 N m (rod) | 0.17 N m |
 
 **Limits to know about**
 - **There is some play.** The door can move about 9 mm before the hook stops it (17 mm if the door sits 8 mm back). That is the price of
@@ -182,4 +194,4 @@ wood, impacts, wear, heat and creep are not covered.
 | `scene/` | Blender scene and film script, driven by the checked angles |
 | `media/` | Video and pictures |
 
-To rebuild: `pip install cadquery manifold3d scipy numpy bpy pillow`, then run `cad/lock.py`, `cad/checks.py`, `scene/scene.py`, `scene/people.py` and `scene/key.py`.
+To rebuild: `pip install cadquery manifold3d scipy numpy bpy pillow`, then run `cad/lock.py`, `cad/checks.py`, `scene/scene.py`, `scene/people.py`, `scene/key.py` and `scene/link.py`.
