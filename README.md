@@ -8,7 +8,7 @@ moves a 3D-printed sliding lock with a servo. LEDs and a buzzer show the result.
 ## Features
 - Tap a saved card to unlock, tap again to lock. Unknown cards are refused with three beeps.
 - Cards are stored as SHA-256 hashes and survive a power cut.
-- The reader reconnects automatically after most dropouts.
+- The firmware reconnects automatically if the reader stops answering.
 - Optional web page (port 8080), iOS Shortcuts and Apple Home support over Wi-Fi.
 
 **Status:** card reading, servo, LEDs and buzzer were tested on the breadboard. Wi-Fi features and reading real bank cards are
