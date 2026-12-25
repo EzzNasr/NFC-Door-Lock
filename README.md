@@ -11,8 +11,8 @@ moves a 3D-printed sliding lock with a servo. LEDs and a buzzer show the result.
 - The firmware reconnects automatically if the reader stops answering.
 - Optional web page (port 8080), iOS Shortcuts and Apple Home support over Wi-Fi.
 
-**Status:** card reading, servo, LEDs and buzzer were tested on the breadboard. Wi-Fi features and reading real bank cards are
-in the firmware but have not been tested on the hardware. Revision 2 of the PCB passes KiCad's checks but has not been built.
+**Status:** card reading, servo, LEDs, buzzer, web page and Apple Home were tested on the breadboard. Reading real bank cards is
+in the firmware but has not been tested on the hardware. Revision 2 of the PCB passes KiCad's checks but has not been built.
 
 ## Get started
 1. Wire the parts: [wiring guide](Documentation/WIRING.md)
