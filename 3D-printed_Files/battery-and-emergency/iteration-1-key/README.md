@@ -77,9 +77,10 @@ PETG. `key_lever`, `key_hub`, `lift_bar`: 100 % infill. Mark the cylinder hole *
 The lock's own `key_box`, `key_plate` and `key_arm` belong to its key through the frame. They are **not used**: the frame cannot be drilled for it.
 The lock's long rod is then not needed either. It has to become a short pivot that ends inside the base, which is not designed yet.
 
+**Mounting:** four wood screws into the frame, as in the lock's own design. Adhesive is the builder's choice: it has not been calculated, and the strength figures assume screws.
+
 ## Open questions
 None of these is settled. Do not print or drill before they are.
 1. May the door get a 32 mm hole 50 mm from its edge, and how thick is the door?
-2. **May small screws go into the frame?** The lock's base is held by four 4 x 60 mm wood screws. If not, it needs another mounting.
-3. Does the door already have a key lock?
-4. Is the gap between door and frame covered from outside?
+2. Does the door already have a key lock?
+3. Is the gap between door and frame covered from outside?
