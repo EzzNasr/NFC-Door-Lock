@@ -21,16 +21,17 @@ One lithium-ion cell keeps the lock running in a power cut, and charges by itsel
 | a plain socket board (only 5 V and ground come out) | it **cannot charge or switch** a battery. Never connect a cell to it |
 | a charger board (TP4056 or similar, marked `B+ B- OUT+ OUT-`) | right for charging. It still needs the small switch-over circuit below |
 
-### A cell taken from a vape
-Usually one 3.7 V cell, but small and without its own protection. Read the marking: it should say 3.7 V and a capacity in mAh.
-- **Charge it slowly.** Most TP4056 boards charge at 1 A, which is too much for a small cell. Change the resistor on the chip's `PROG` pin so the
-  current is at most half the capacity: 4.7k gives about 0.25 A (500 mAh cell), 2.4k about 0.5 A (1000 mAh cell).
-- **Use a charger board with protection** (`OUT+` and `OUT-` beside `B+` and `B-`), because the cell has none.
-- **Run time is short:** 500 mAh gives about 1 hour with Wi-Fi on, 1000 mAh about 2 hours.
-- A small cell may not deliver the peaks of the servo and Wi-Fi. The switch-over model below does not cover such a cell.
-- Do not use it if it is dented, swollen, leaking, or below 2.5 V. Do not pull off its tabs.
+### A cell taken from a rechargeable vape
+The plan is for a **5.6 Wh cell: one 3.7 V cell of about 1500 mAh**.
+- **Charging:** 0.5 A is the gentle choice and lets a 2 A adapter do. For that, put 2.4k on the charger chip's `PROG` pin. The usual 1 A is
+  0.7 times the capacity: only if the vape itself was made to charge that fast, and then with a 3 A adapter.
+- **Protection:** the vape's protection may be on the circuit left behind. Use a charger board with its own (`OUT+` and `OUT-` beside `B+` and `B-`).
+- **Peaks:** a cell from a vape with a 20 to 30 W heater gives far more current than the lock needs.
+- **Before connecting:** measure plus and minus. Expect 3.0 to 4.2 V, and the same again an hour later. Below 2.5 V, recycle it.
+- Do not use it if it is dented, swollen or leaking. Keep its wires long, cut and tape them one at a time, and never solder on the cell.
+- Measure its size and set `bat_l`, `bat_w`, `bat_h`: the tray is drawn for 20 x 20 x 72 mm.
 
-A new, protected 18650 cell in a holder is safer and lasts several times longer.
+A new, protected 18650 cell in a holder is safer and lasts about twice as long.
 
 ## Why a charger board alone is not enough
 If the lock hangs on the battery while it charges, the charger sees the lock's current and cannot tell when the cell is full.
@@ -57,11 +58,11 @@ The three parts below fix it: with the adapter in, the lock runs from the adapte
 | Schottky diode | 3 A, such as SS34 | adapter feeds the lock, never the other way |
 | P-MOSFET | logic level, such as AO3401 | connects the cell when the adapter is gone. Off while the adapter is in |
 | Resistor | 10k, not 100k | turns the MOSFET on quickly |
-| Capacitor | 22 uF or more on LOAD | bridges the change |
+| Capacitor | 470 uF on LOAD | bridges the change |
 | Booster | 5 V, at least 2 A at its input, set to 5.1 V **before** connecting the lock | makes 5 V from the cell |
 
-- Adapter: 5 V, 2 A or more. It charges and runs the lock at the same time.
-- 1 A charging needs a cell of about 2000 mAh or more. For a smaller one, change the charge resistor on the board.
+- Adapter: 5 V. 2 A when charging at 0.5 A, 3 A when charging at 1 A. It runs the lock at the same time.
+- Some charger boards get no power from a C-to-C cable, because two 5.1k resistors are missing. Use an A-to-C cable then.
 - The lock's signal pins do not change. Build this on its own board and test it with a resistor as load before it goes near the lock.
 
 ## What happens when the adapter is pulled
@@ -80,6 +81,7 @@ From [`power/runtime.py`](../power/runtime.py). **The loads are assumed.** Measu
 
 | One cell | Wi-Fi on (289 mA) | Wi-Fi off (166 mA) |
 |---|---|---|
+| **1500 mAh (5.6 Wh)** | **2.9 h** | **5.0 h** |
 | 2000 mAh | 3.8 h | 6.6 h |
 | 2600 mAh | 5.0 h | 8.6 h |
 | 3000 mAh | 5.7 h | 9.9 h |
