@@ -114,7 +114,7 @@
   "raised_hold_over_weight": 11.4,
   "lift_force_at_knob_N": 0.55,
   "pull_in_range_deg": 5.5,
-  "hook_and_peg_mass_g": 39.2
+  "hook_and_peg_mass_g": 38.9
  },
  "servo": {
   "stall_Nm": 0.177,
@@ -126,6 +126,35 @@
   "fork_angle_locked_deg": -0.7,
   "position_error_allowed_deg": 2.7,
   "free_play_each_way_deg": 12.0
+ },
+ "key_release": {
+  "overlap_normal_use_mm3": 0.0,
+  "overlap_key_turning_mm3": 0,
+  "overlap_rod_mm3": 0.0,
+  "cam_stays_on_dog": true,
+  "free_angle_and_hook_angle_by_cam_width": {
+   "12": [
+    10.8,
+    79.2
+   ],
+   "14": [
+    6.3,
+    80.0
+   ],
+   "16": [
+    1.6,
+    80.0
+   ]
+  },
+  "hook_must_reach_deg": 74.5,
+  "torque_dead_servo_free_Nm": 0.05,
+  "torque_against_stalled_servo_Nm": 0.227,
+  "rod_yield_Nm": 0.74,
+  "nuts_in_hook_Nm": 2.35,
+  "nut_in_arm_Nm": 0.96,
+  "dog_bending_factor": 8.4,
+  "rod_twist_deg": 2.5,
+  "rod_length_mm": 144
  },
  "draw_in_force_N": 0.43,
  "strength": {

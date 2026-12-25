@@ -106,14 +106,15 @@ def job_travel(theta):
     """Hook at theta, fork anywhere it can be while the hook is there."""
     r = {}
     h, pg = moving(theta)
-    fixed = ["base", "front_plate", "servo_bracket", "servo", "bolt", "ring"]
+    fixed = ["base", "front_plate", "servo_bracket", "servo", "rod", "ring"]
+    turned = {f: rot(M()[f], theta) if f == "rod" else M()[f] for f in fixed}      # the rod turns with the hook
     for f in fixed:
-        r["hook-" + f] = hit(h, M()[f])
-        r["peg-" + f] = hit(pg, M()[f])
+        r["hook-" + f] = hit(h, turned[f])
+        r["peg-" + f] = hit(pg, turned[f])
     for d in (-p.fork_play + 0.3, 0, p.fork_play - 0.3):
         fk = rot(M()["fork"], theta + d) + rot(M()["horn"], theta + d)
-        for f in ["base", "front_plate", "servo_bracket", "bolt"]:
-            r["fork-" + f] = max(r.get("fork-" + f, 0), hit(fk, M()[f]))
+        for f in ["base", "front_plate", "servo_bracket", "rod"]:
+            r["fork-" + f] = max(r.get("fork-" + f, 0), hit(fk, turned[f]))
         r["fork-peg"] = max(r.get("fork-peg", 0), hit(fk, pg))
         r["fork-hook"] = max(r.get("fork-hook", 0), hit(fk, h))
     return theta, r
@@ -182,6 +183,31 @@ def job_open(dx):
     return dx, worst
 
 
+def cam_push():
+    """Angle by which the cam's middle trails the dog when they touch."""
+    return math.degrees(math.asin((p.cam_w + p.dog_d) / 2 / p.dog_r))
+
+
+def job_key(_):
+    """Key release: free in normal use, and lifts the hook all the way when the key turns."""
+    g = M(); fixed = g["key_box"] + g["key_plate"] + g["cam_lock"]; rest = rot(g["cam"], p.cam_rest)
+    normal = max(hit(rot(g["key_arm"], t), fixed) + hit(rot(g["key_arm"], t), rest) for t in np.arange(0, p.travel + 0.1, 2))
+    turn, touch = 0, []
+    for c in np.arange(p.cam_rest, p.cam_rest + 90.1, 2.5):
+        t = min(max(0, c + cam_push()), p.travel); q = rot(g["cam"], min(c, p.travel - cam_push()))
+        turn = max(turn, hit(q, rot(g["key_arm"], t + 0.2)), hit(q, fixed), hit(rot(g["key_arm"], t), fixed))
+        if 0 < c + cam_push() < p.travel:
+            touch.append(hit(q, rot(g["key_arm"], t - 1.5)) > 0)
+    still = max(hit(g["rod"], g[k]) for k in ("base", "front_plate", "hook", "key_plate", "key_arm", "cam_lock")) + hit(g["rod"], rest)
+    return normal, turn, all(touch), still
+
+
+def key_limits(w):
+    """Free angle left at rest and the hook angle reached, for a cam of width w."""
+    a = math.degrees(math.asin((w + p.dog_d) / 2 / p.dog_r))
+    return round(-(p.cam_rest + a), 1), round(min(p.cam_rest + 90 + a, p.travel), 1)
+
+
 def job_unlocked_clear(_):
     b = moving(p.travel)[0].bounding_box()
     return b[3], b[4]
@@ -216,6 +242,7 @@ def main():
         c = ex.map(job_combo, full + combos + [demo])
         d = ex.map(job_open, (-10, -5, 0, 5, 10))
         pg = ex.submit(job_peg, 0)
+        ky = ex.submit(job_key, 0)
         worst = {}
         for th, r in a:
             for k, v in r.items():
@@ -229,6 +256,7 @@ def main():
         res["video_misaligned_door"] = cc[-1]
         res["raised_hook_vs_opening_door_mm3"] = {str(k): round(v, 3) for k, v in d}
         res["release_peg_pull_out_overlap_mm3"] = round(pg.result()[0], 3)
+        kn, kt, kc, ks = ky.result()
         res["self_test_known_clashes_detected"] = pg.result()[1]
     x, y = job_unlocked_clear(0)
     res["raised_hook_clear_of_door_edge_mm"] = round(p.door_edge - x, 1)
@@ -251,6 +279,21 @@ def main():
                     "margin_on_usable": round(SERVO_USABLE / max(up, down), 2), "margin_on_stall": round(SERVO_STALL / max(up, down), 2),
                     "fork_angle_locked_deg": c0, "position_error_allowed_deg": round((hi - lo) / 2, 1),
                     "free_play_each_way_deg": beta}
+    # key release: lift the hook while turning a servo that still holds at full stall torque
+    tq = SERVO_STALL + up
+    root = 3.14                                             # M4 thread root, mm
+    t_rod = 0.577 * BOLT_YIELD * math.pi * root**3 / 16 / 1e3
+    t_hex = PETG_YIELD * (7 / math.sqrt(3)) ** 2 * 6.4 / 2 / 1e3
+    t_arm = t_hex * 2.6 / 6.4
+    dog = tq * 1e3 / p.dog_r * (28 - p.lock_len) / (math.pi * p.dog_d**3 / 32)
+    length = p.wall + 44.3
+    twist = math.degrees(tq * 1e3 * length / (77000 * math.pi * root**4 / 32))
+    res["key_release"] = {"overlap_normal_use_mm3": round(kn, 3), "overlap_key_turning_mm3": round(kt, 3), "overlap_rod_mm3": round(ks, 3),
+                          "cam_stays_on_dog": kc, "free_angle_and_hook_angle_by_cam_width": {str(w): key_limits(w) for w in (12, 14, 16)},
+                          "hook_must_reach_deg": round(p.travel - eps, 1), "torque_dead_servo_free_Nm": round(up, 3),
+                          "torque_against_stalled_servo_Nm": round(tq, 3), "rod_yield_Nm": round(t_rod, 2), "nuts_in_hook_Nm": round(t_hex, 2),
+                          "nut_in_arm_Nm": round(t_arm, 2), "dog_bending_factor": round(PETG_YIELD / dog, 1), "rod_twist_deg": round(twist, 1),
+                          "rod_length_mm": round(length)}
     tip = SERVO_USABLE / (p.claw_r / 1e3)
     a = math.radians(45)
     res["draw_in_force_N"] = round(tip * (math.cos(a) - MU * math.sin(a)) / (math.sin(a) + MU * math.cos(a)), 2)
