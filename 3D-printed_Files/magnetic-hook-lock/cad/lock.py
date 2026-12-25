@@ -1,8 +1,9 @@
 """Magnetic hook lock: parametric CAD (CadQuery).
 
-Axes: x = from the hook pivot towards the door, y = up, z = out of the wall into
-the room. The pivot is the origin and z = 0 is the face of the frame and door.
-The model is drawn with the door on the right; HANDS mirrors it for the other side.
+Axes: x = from the hook pivot towards the frame, y = up, z = out of the wall into
+the room. The pivot is the origin and z = 0 is the inside face of the door and frame.
+The lock sits on the door and the ring on the frame. The model is drawn with the
+frame on the right; HANDS mirrors it for the other side.
 
     python lock.py            write ../stl and ../step
 """
@@ -21,18 +22,23 @@ class P:
     tol_x: float = 10.5
     tol_y: float = 10.5
     tol_z: float = 9.0
-    # hook
+    # steel angle bracket, 75 x 50 mm, 20 wide, 3 thick (measure yours)
+    br_l: float = 75.0           # long side, outside
+    br_leg: float = 50.0         # short side, outside
+    br_w: float = 20.0
+    br_t: float = 3.0
+    br_hole: float = 48.5        # screw hole, from the pivot = 36.5 mm from the end of the long side
+    br_x: float = 12.0           # where it sits, from the pivot
+    br_y: float = 5.6
+    br_z: float = 12.5
+    # holder and hook
     travel: float = 80.0         # degrees, locked = 0
-    hook_z0: float = 12.5        # back of hook
-    hook_t: float = 11.0
+    hook_z0: float = 10.5        # back of the holder
+    hook_t: float = 22.0
+    holder_r: float = 56.0
     arm_lo: float = -7.0
-    arm_hi: float = 11.0
-    claw_r: float = 98.0         # centre radius of the claw
-    claw_w: float = 12.0
-    claw_drop: float = 37.0      # claw tip below the pivot
+    arm_hi: float = 14.0
     hub_r: float = 12.0
-    knob_x: float = 91.0         # lift knob
-    knob_h: float = 14.0
     gap: float = 0.5             # hook to base / front plate
     # pin
     pin_d: float = 4.0           # M4 bolt
@@ -42,19 +48,19 @@ class P:
     mag_t: float = 3.0
     mag_fit: float = 0.2
     mag_r: float = 38.0
-    mag_gap_locked: float = 4.5  # air gap between the seated magnets; weight helps here
-    mag_gap_raised: float = 3.5
+    mag_gap_locked: float = 8.0  # air gap between the seated magnets; the steel hook's weight does most here
+    mag_gap_raised: float = 2.8
     # housing
     r_house: float = 57.0
     x_min: float = -28.0
     y_min: float = -31.0
     plate_t: float = 6.0
-    rib_z: float = 35.0
+    rib_z: float = 44.0
     # fork and release peg
     peg_r: float = 28.0
     peg_d: float = 8.0
     fork_play: float = 12.0      # degrees each way
-    fork_z0: float = 31.0
+    fork_z0: float = 40.0
     fork_t: float = 4.0
     # magnet link between motor and fork: 3 pairs of the same discs
     link_r: float = 14.5
@@ -65,7 +71,7 @@ class P:
     spigot_d: float = 10.0
     disc_t: float = 4.0
     # servo (SG90 type)
-    case_top_z: float = 46.2
+    case_top_z: float = 55.2
     sv_l: float = 22.7
     sv_w: float = 12.2
     sv_h: float = 22.7
@@ -73,14 +79,14 @@ class P:
     sv_tab: float = 4.2          # case top to tab
     sv_tab_l: float = 32.3
     sv_holes: float = 28.0
-    # ring on the door
+    # ring on the frame
     ring_back: float = 3.2
-    ring_h: float = 12.0
+    ring_h: float = 14.0
     ring_wall: float = 4.5
-    ring_front: float = 5.5
+    ring_front: float = 8.0
     funnel: float = 4.0
     # key release on the outside
-    wall: float = 100.0          # frame thickness, room face to outside face (measure this)
+    wall: float = 40.0           # door thickness (measure this)
     nut_pocket: float = 6.6      # two thin-set M4 nuts locked together in the hook
     box: float = 80.0            # outside box, square
     box_d: float = 44.0          # how far it stands out
@@ -97,7 +103,7 @@ class P:
 
 
 p = P()
-FRAME_SCREWS = [(49, -21), (20, -23), (-21, -24), (-21, 50)]
+DOOR_SCREWS = [(49, -21), (20, -23), (-21, -24), (-21, 50)]
 LEGS = [(-22.5, 13), (-21, -12), (6, -24)]
 hook_z1 = p.hook_z0 + p.hook_t
 z_mid = p.hook_z0 + p.hook_t / 2
@@ -166,7 +172,7 @@ def base():
     b = b.cut(cav)
     b = b.union(cyl(0, 0, base_z - 1, base_z + p.gap - 0.1, 14))        # low-friction boss
     b = b.cut(cyl(0, 0, -1, wall_z, p.pin_hole))
-    for x, y in FRAME_SCREWS:
+    for x, y in DOOR_SCREWS:
         b = b.cut(cyl(x, y, -1, wall_z + 1, 4.6))
     for x, y in LEGS:
         b = b.cut(cyl(x, y, wall_z - 10, wall_z + 1, 2.7))
@@ -189,7 +195,7 @@ def front_plate():
         s = s.union(cyl(*pol(p.peg_r, a), wall_z - 1, p.rib_z + 1, 2 * hw))
     f = f.cut(s, clean=False)
     f = f.cut(cyl(0, 0, wall_z - 1, plate_z + 1, p.pin_hole), clean=False)
-    for x, y in FRAME_SCREWS:
+    for x, y in DOOR_SCREWS:
         f = f.cut(cyl(x, y, wall_z - 1, p.rib_z + 1, 4.6), clean=False)
         f = f.cut(cyl(x, y, plate_z - 2.5, p.rib_z + 1, 9.2), clean=False)
     for x, y in LEGS:
@@ -197,43 +203,41 @@ def front_plate():
     return f
 
 
+def bracket():
+    """Bought steel angle bracket: the hook itself. The long side is the arm, the short side drops into the ring."""
+    x1, y1, t = p.br_x + p.br_l, p.br_y + p.br_t, p.br_t
+    prof = [(p.br_x, p.br_y), (x1 - t, p.br_y), (x1 - t, y1 - p.br_leg), (x1, y1 - p.br_leg), (x1, y1), (p.br_x, y1)]
+    b = poly(prof, p.br_z, p.br_z + p.br_w)
+    b = b.edges(cq.selectors.NearestToPointSelector((x1, y1, p.br_z + p.br_w / 2))).fillet(4.0)
+    b = b.edges(cq.selectors.NearestToPointSelector((x1 - t, p.br_y, p.br_z + p.br_w / 2))).fillet(1.0)
+    return b.cut(cq.Workplane("XZ", origin=(p.br_hole, 50, p.br_z + p.br_w / 2)).circle(2.3).extrude(100))
+
+
 def hook():
-    ro, ri = p.claw_r + p.claw_w / 2, p.claw_r - p.claw_w / 2
+    """Printed holder: joins the steel bracket to the rod, and carries the magnets and the release peg."""
     z0, z1 = p.hook_z0, hook_z1
-    h = box(0, 120, p.arm_lo, p.arm_hi, z0, z1).intersect(cyl(0, 0, z0, z1, 2 * ro))
-    tip = math.degrees(math.asin(p.claw_drop / p.claw_r))
-    # claw follows a circle about the pivot; both flanks close in to a round tip
-    n, out, inn = 16, [], []
-    for i in range(n + 1):
-        u = i / n
-        a = 3 - (tip - 1.5 + 3) * u
-        w = p.claw_w / 2 * (1 - 0.45 * max(0, u - 0.35) / 0.65)
-        out.append(pol(p.claw_r + w, a)); inn.append(pol(p.claw_r - w, a))
-    h = h.union(poly(out + inn[::-1], z0, z1))
-    h = h.union(cyl(*pol(p.claw_r, -(tip - 1.8)), z0, z1, p.claw_w * 0.55 + 0.4))
-    # web in the inside corner
-    h = h.union(poly([(ri - 8, p.arm_lo + 1), (ri - 8, p.arm_lo), (ri + 0.5, p.arm_lo - 8), (ri + 4, p.arm_lo + 1)], z0, z1))
+    h = box(0, 70, p.arm_lo, p.arm_hi, z0, z1).intersect(cyl(0, 0, z0, z1, 2 * p.holder_r))
     h = h.union(cyl(0, 0, z0, z1, 2 * p.hub_r)).clean()
     h = h.faces("<Z or >Z").edges().chamfer(0.8)
-    # knob for lifting the hook by hand
-    h = h.union(cyl(p.knob_x, 2, z1 - 1, z1 + p.knob_h, 11).faces(">Z").edges().chamfer(1.5))
-    # thin the claw towards the tip so it finds the ring: long slope in front,
-    # 45 degrees at the back so the hook still prints flat without supports
-    yt = -p.claw_drop - 1
-    front = [(-18, z1), (yt, z1 - 3.2), (yt - 3, z1 - 3.2), (yt - 3, z1 + 1), (-18, z1 + 1)]
-    back = [(yt + 4.5, z0), (yt, z0 + 4.5), (yt - 3, z0 + 4.5), (yt - 3, z0 - 1), (yt + 4.5, z0 - 1)]
-    for pts in (front, back):
-        h = h.cut(cq.Workplane("YZ", origin=(60, 0, 0)).polyline(pts).close().extrude(60))
-    # bevel along the lower back edge: leads the hook over a door that stands proud
-    bev = (cq.Workplane("YZ", origin=(62, 0, 0))
-           .polyline([(p.arm_lo - 1, z0 - 1), (p.arm_lo + 3, z0 - 1), (p.arm_lo - 1, z0 + 3)]).close().extrude(22))
-    h = h.cut(bev)
+    h = h.cut(box(p.br_x - 0.3, 80, p.br_y - 0.1, p.br_y + p.br_t + 0.1, p.br_z - 0.05, z1 + 1))      # slot for the bracket, open to the front
     h = h.cut(cyl(0, 0, z0 - 1, z1 + 1, p.pin_hole))
     h = h.cut(hexa(z1 - p.nut_pocket, z1 + 1, 7.3))          # two M4 nuts: the hook turns with the rod
     h = h.cut(cyl(p.peg_r, 0, z1 - 6.5, z1 + 1, p.peg_d + 0.5))
     h = h.cut(cyl(p.peg_r, 0, z1 - 6.5 - p.mag_t - 0.2, z1, p.mag_d + p.mag_fit))
-    h = h.cut(magnet_cut(0, p.arm_lo, 1, HOOK_RECESS)).cut(magnet_cut(0, p.arm_hi, -1, HOOK_RECESS))
-    return h
+    # M4 countersunk screw through a hole of the bracket, nut underneath
+    zc = p.br_z + p.br_w / 2
+    q = cq.Workplane("XZ", origin=(p.br_hole, p.arm_hi + 1, zc))
+    h = h.cut(q.circle(2.2).extrude(40))
+    h = h.cut(cq.Workplane("XZ", origin=(p.br_hole, p.arm_hi + 0.01, zc)).circle(4.4).workplane(offset=2.4).circle(2.2).loft())
+    h = h.cut(cq.Workplane("XZ", origin=(p.br_hole, p.arm_lo + 3.6, zc)).polygon(6, 7.3 / math.cos(math.pi / 6)).extrude(10))
+    return h.cut(magnet_cut(0, p.arm_lo, 1, HOOK_RECESS)).cut(magnet_cut(0, p.arm_hi, -1, HOOK_RECESS))
+
+
+def bracket_screw():
+    zc = p.br_z + p.br_w / 2
+    s = cq.Workplane("XZ", origin=(p.br_hole, p.arm_hi - 0.3, zc)).circle(2.0).extrude(20)
+    s = s.union(cq.Workplane("XZ", origin=(p.br_hole, p.arm_hi - 0.3, zc)).circle(3.9).workplane(offset=2.0).circle(2.0).loft())
+    return s.union(cq.Workplane("XZ", origin=(p.br_hole, p.arm_lo + 3.5, zc)).polygon(6, 7.0 / math.cos(math.pi / 6)).extrude(3.2))
 
 
 def link_pockets(z0, z1):
@@ -296,15 +300,14 @@ def servo_bracket():
 
 
 def ring_span():
-    """Inside edges of the ring in x, from the claw's own reach at the vertical limits."""
-    ro, ri = p.claw_r + p.claw_w / 2, p.claw_r - p.claw_w / 2
-    y_hi, y_lo = 8.0, p.claw_drop
-    return (math.sqrt(ri**2 - y_lo**2) - p.tol_x + 1.0, math.sqrt(ro**2 - y_hi**2) + p.tol_x)
+    """Inside edges of the ring in x: the bracket's short side, everywhere it passes the ring on its way down."""
+    x1, tip = p.br_x + p.br_l, p.br_leg - p.br_y - p.br_t
+    return x1 - p.br_t - 0.8 - p.tol_x, math.hypot(x1, tip) + p.tol_x
 
 
 def ring():
     x0, x1 = ring_span()
-    top = p.arm_lo - 0.7 - p.tol_y
+    top = p.br_y - 0.7 - p.tol_y
     bot = top - p.ring_h
     zi = hook_z1 + p.tol_z + 0.3
     zo = zi + p.ring_front
@@ -320,7 +323,7 @@ def ring():
     r = r.cut(m.intersect(box(0, 200, top - f - 1, top + 1, p.ring_back, 100)))
     # sloped top of the back plate: lead-in for a door that stands proud
     r = r.cut(cq.Workplane("YZ", origin=(0, 0, 0)).polyline([(11, p.ring_back), (17, 0.6), (18, 0.6), (18, 9), (11, 9)]).close().extrude(200))
-    for x, y in [(x0 + 5, 4), (x1 - 5, 4), (x1 + w + 7, (top + bot) / 2)]:
+    for x, y in [(x0 + 5, 6), (x1 - 5, 6), (x1 + w + 7, (top + bot) / 2)]:
         t = p.ring_back + (1.3 if x > x1 else 0)
         r = r.cut(cyl(x, y, -1, 9, 3.8))
         r = r.cut(cq.Workplane("XY", origin=(x, y, t - 2.0)).circle(1.9).workplane(offset=2.01).circle(3.9).loft())
@@ -344,7 +347,7 @@ def horn():
     return h.union(cyl(0, 0, z + 0.1, z + 4.2, 7)).cut(cyl(0, 0, z + 1.2, z + 5, 4.9))
 
 
-# ---- key release, on the outside of the frame ---------------------------------
+# ---- key release, on the outside of the door ----------------------------------
 def out(d):
     """z of a point d mm behind the front face of the outside box."""
     return -p.wall - p.box_d + d
@@ -387,7 +390,7 @@ def key_arm():
 
 def rod():
     """M4 threaded rod with its nuts: the pivot, and the link to the outside."""
-    r = cyl(0, 0, out(28.6), 28.9, p.pin_d)
+    r = cyl(0, 0, out(28.6), plate_z - 1.1, p.pin_d)
     for z in (hook_z1 - 6.5, hook_z1 - 3.25):
         r = r.union(hexa(z, z + 3.2, 7.0))
     return r.union(hexa(out(28.7), out(31.3), 7.0)).union(hexa(out(36), out(39.2), 7.0))
@@ -410,8 +413,8 @@ def cam():
 PRINTED = {"base": base, "front_plate": front_plate, "hook": hook, "fork": fork, "motor_disc": motor_disc,
            "release_peg": peg, "servo_bracket": servo_bracket, "ring": ring,
            "key_box": key_box, "key_plate": key_plate, "key_arm": key_arm}
-BOUGHT = {"servo": servo, "horn": horn, "rod": rod, "cam_lock": cam_lock, "cam": cam}
-HANDS = {"frame-right": -1, "frame-left": 1}     # where the frame is, seen from inside the room
+BOUGHT = {"servo": servo, "horn": horn, "rod": rod, "cam_lock": cam_lock, "cam": cam, "bracket": bracket, "bracket_screw": bracket_screw}
+HANDS = {"frame-right": 1, "frame-left": -1}     # where the frame is, seen from inside the room
 
 
 def print_pose(name, s):

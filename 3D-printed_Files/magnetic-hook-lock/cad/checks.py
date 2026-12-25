@@ -19,6 +19,8 @@ OUT = Path(__file__).resolve().parent.parent / "checks"
 
 # ---- assumptions -----------------------------------------------------------
 G = 9.81
+STEEL = 7.85e-6        # kg/mm3
+STEEL_YIELD = 235.0    # MPa, plain mild steel
 RHO = 1.27e-6          # kg/mm3, PETG, taken as solid (heavier than a real print)
 MU = 0.35              # plastic on steel / plastic on plastic, dry
 MU_LINK = 0.25         # fork on motor disc, smooth and greased
@@ -46,7 +48,10 @@ def to_manifold(s):
 
 @lru_cache(None)
 def M():
-    return {k: to_manifold(f()) for k, f in {**lock.PRINTED, **lock.BOUGHT}.items()}
+    g = {k: to_manifold(f()) for k, f in {**lock.PRINTED, **lock.BOUGHT}.items()}
+    g["holder"] = g["hook"]
+    g["hook"] = g["holder"] + g["bracket"] + g["bracket_screw"]          # they move as one
+    return g
 
 
 def rot(m, a):
@@ -77,9 +82,10 @@ def mag_torque(delta, gap):
 
 @lru_cache(None)
 def hook_mass():
-    com = np.array(mean_point(M()["hook"]))
-    m = M()["hook"].volume() * RHO + M()["release_peg"].volume() * RHO + 3 * 0.64e-3
-    return m, com
+    parts = [(M()["holder"], RHO), (M()["release_peg"], RHO), (M()["bracket"], STEEL), (M()["bracket_screw"], STEEL)]
+    w = [g.volume() * r for g, r in parts]
+    com = sum(np.array(mean_point(g)) * k for (g, _), k in zip(parts, w)) / sum(w)
+    return sum(w) + 3 * 0.64e-3, com
 
 
 def mean_point(m):
@@ -166,7 +172,7 @@ def job_travel(theta):
 
 def ring_at(dx, dy, dz, roll=0.0, yaw=0.0):
     r = M()["ring"]
-    cx = p.claw_r - 2
+    cx = p.br_x + p.br_l
     r = r.translate([-cx, 18, 0]).rotate([0, yaw, roll]).translate([cx, -18, 0])
     return r.translate([dx, dy, dz])
 
@@ -179,14 +185,14 @@ def locks(dx, dy, dz, roll=0.0, yaw=0.0, step=4.0):
     for i in range(n + 1):
         if hit(rot(h, p.travel * i / n), r) > 0.02:
             return False
-    # the ring must not touch the housing on the frame
+    # the ring must not touch the housing on the door
     if hit(r, M()["base"]) + hit(r, M()["front_plate"]) > 0.02:
         return False
-    # the claw tip must be inside the ring by at least 5 mm
-    if -p.claw_drop > lock.p.arm_lo - 0.7 - p.tol_y + dy - 5:
+    # the end of the bracket must be inside the ring by at least 5 mm
+    if p.br_y + p.br_t - p.br_leg > p.br_y - 0.7 - p.tol_y + dy - 5:
         return False
-    # push the door into the room: the hook must stop it before it clears (25 mm)
-    return max(hit(h, r.translate([0, 0, s])) for s in (6, 12, 18, 25)) > 50
+    # push the door into the room: the ring must stop the hook before it clears (25 mm)
+    return max(hit(h, r.translate([0, 0, -s])) for s in (6, 12, 18, 25)) > 50
 
 
 def job_limit(a):
@@ -214,7 +220,7 @@ def job_combo(c):
 
 
 def job_open(dx):
-    """Hook raised, ring swinging away with the door (hinge 800 mm from the edge)."""
+    """Hook raised, door opening (800 mm wide). Seen from the lock, the frame and ring swing away."""
     h, pg = moving(p.travel)
     worst = 0
     door = m3.Manifold.cube([800, 400, 40]).translate([p.door_edge, -200, -40])
@@ -222,7 +228,7 @@ def job_open(dx):
     for dz in (-9, 0, 9):
         g = ring_at(dx, 10, dz) + door.translate([edge, 0, dz])
         for a in (0, 0.5, 1, 1.5, 2, 3, 5, 8, 12, 20, 40):
-            q = g.translate([-860, 0, 40]).rotate([0, a, 0]).translate([860, 0, -40])
+            q = g.translate([740, 0, 40]).rotate([0, a, 0]).translate([-740, 0, -40])
             worst = max(worst, hit(q, h), hit(q, pg), hit(q, M()["front_plate"]), hit(q, M()["base"]))
     return dx, worst
 
@@ -303,7 +309,7 @@ def main():
         kn, kt, kc, ks = ky.result()
         res["self_test_known_clashes_detected"] = pg.result()[1]
     x, y = job_unlocked_clear(0)
-    res["raised_hook_clear_of_door_edge_mm"] = round(p.door_edge - x, 1)
+    res["raised_hook_clear_of_frame_mm"] = round(p.door_edge - x, 1)
 
     eps, up, down = stroke()
     m, com = hook_mass()
@@ -313,7 +319,7 @@ def main():
                      "holding_torque_locked_Nm": round(tl, 4), "holding_torque_raised_Nm": round(tr, 4),
                      "weight_torque_locked_Nm": round(gravity(0), 4), "weight_torque_raised_Nm": round(gravity(p.travel), 4),
                      "raised_hold_over_weight": round(tr / gravity(p.travel), 1),
-                     "lift_force_at_knob_N": round((tl + gravity(0) + friction()) / (p.knob_x / 1e3), 2),
+                     "lift_force_at_end_of_arm_N": round((tl + gravity(0) + friction()) / ((p.br_x + p.br_l) / 1e3), 2),
                      "pull_in_range_deg": round(eps, 1), "hook_and_peg_mass_g": round(m * 1e3, 1)}
     # fork centre window: finger must bring the hook into pull-in range, without pressing on the stop
     lo, hi = p.travel - eps + beta - 90, p.travel + beta - 90
@@ -353,31 +359,32 @@ def main():
                           "torque_with_servo_holding_Nm": round(tq, 3), "rod_yield_Nm": round(t_rod, 2), "nuts_in_hook_Nm": round(t_hex, 2),
                           "nut_in_arm_Nm": round(t_arm, 2), "dog_bending_factor": round(PETG_YIELD / dog, 1), "rod_twist_deg": round(twist, 1),
                           "rod_length_mm": round(length)}
-    tip = SERVO_USABLE / (p.claw_r / 1e3)
+    tip = SERVO_USABLE / ((p.br_x + p.br_l) / 1e3)
     a = math.radians(45)
     res["draw_in_force_N"] = round(tip * (math.cos(a) - MU * math.sin(a)) / (math.sin(a) + MU * math.cos(a)), 2)
 
-    # strength: door pushed into the room, load at the middle of the ring (worst case)
+    # strength: door pushed into the room. The ring's front bar holds the bracket back, which bends and twists
+    # over the edge of the base, and its other end presses on the front plate
     x0, x1 = lock.ring_span()
-    xl, strap = p.claw_r, p.r_house
-    mom = PULL * (xl - strap)
-    zh = (p.arm_hi - p.arm_lo) * p.hook_t**2 / 6
-    r_strap = PULL * xl / strap
-    w_in, w_rib = 25.0, p.r_house - 39
-    zp = (w_in * p.plate_t**2 + w_rib * (p.rib_z - lock.wall_z) ** 2) / 6
-    lever = p.arm_hi / 2 + p.arm_lo / 2 + 21 - 4.6
-    sp = r_strap * lever / zp
-    # claw sideways: only if the ring pulls along x
-    side = PULL * (12.0 + 5) / (p.hook_t * 11.0**2 / 6)
+    xl, edge, inner = p.br_x + p.br_l, p.r_house, p.br_x + 4
+    zb = p.br_t * (p.br_w**2 - 4.6**3 / p.br_w) / 6
+    top = p.br_y - 0.7 - p.tol_y
+    sb = PULL * (xl - edge) / zb
+    tw = 3 * PULL * (p.br_y + p.br_t / 2 - (top - p.ring_h / 2)) / (p.br_w * p.br_t**2)
+    vm = math.hypot(sb, math.sqrt(3) * tw)
+    inn = PULL * (xl - edge) / (edge - inner)
+    sp = inn * 45 / 4 / (45 * p.plate_t**2 / 6)
+    bar = PULL * (x1 - x0 + p.ring_wall) / 4 / (p.ring_h * p.ring_front**2 / 6)      # as if its ends were hinged
+    lift = PULL * (17 - top + p.ring_h / 2) / (17 - 6)
     bolt_shear = PULL / M4_AREA
-    res["strength"] = {"pull_N": PULL, "hook_bending_MPa": round(mom / zh, 1), "hook_factor": round(PETG_YIELD * zh / mom, 2),
-                       "front_plate_bending_MPa": round(sp, 1), "front_plate_factor": round(PETG_YIELD / sp, 2),
-                       "front_plate_load_N": round(r_strap), "hub_pressed_into_base_N": round(r_strap - PULL),
+    res["strength"] = {"pull_N": PULL, "bracket_bending_MPa": round(sb), "bracket_twist_shear_MPa": round(tw), "bracket_combined_MPa": round(vm),
+                       "bracket_factor": round(STEEL_YIELD / vm, 2), "front_plate_load_N": round(inn), "front_plate_factor": round(PETG_YIELD / sp, 2),
+                       "ring_bar_bending_MPa": round(bar, 1), "ring_bar_factor": round(PETG_YIELD / bar, 2),
+                       "ring_screws_together_N": round(lift),
                        "pin_shear_if_pulled_sideways_MPa": round(bolt_shear, 1), "pin_factor": round(0.577 * BOLT_YIELD / bolt_shear, 1),
-                       "claw_bending_if_pulled_sideways_MPa": round(side, 1), "claw_factor": round(PETG_YIELD / side, 2),
                        "torque_on_servo_from_pull_Nm": 0.0}
-    res["door_movement_before_hook_stops_it_mm"] = {"nominal": round(p.hook_z0 - p.ring_back, 1),
-                                                    "recessed_8": round(p.hook_z0 - p.ring_back + 8, 1), "proud_8": round(p.hook_z0 - p.ring_back - 8, 1)}
+    free = p.tol_z + 0.3
+    res["door_movement_before_ring_stops_it_mm"] = {"nominal": round(free, 1), "worst_8_out_of_line": round(free + 8, 1)}
     (OUT / "results.json").write_text(json.dumps(res, indent=1))
 
     # motion for the video: fork angle in, hook angle out, from the same contact rules
