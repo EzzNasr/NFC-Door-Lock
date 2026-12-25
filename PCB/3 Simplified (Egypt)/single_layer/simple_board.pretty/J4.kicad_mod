@@ -1,0 +1,91 @@
+(footprint "J4"
+	(version 20241229)
+	(generator "pcbnew")
+	(generator_version "9.0")
+	(layer "F.Cu")
+	(property "Reference" "J4"
+		(at -3.81 2.286 0)
+		(layer "F.SilkS")
+		(uuid "cbe5270b-8535-4b6d-859d-362320e5246e")
+		(effects
+			(font
+				(size 0.9 0.9)
+				(thickness 0.14)
+			)
+		)
+	)
+	(property "Value" "PN532 GND,VCC,SDA,SCL"
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "e612c826-f063-41cc-8489-0a88a957d6e3")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "1ba8a60e-18e6-4994-a7e0-3a10f5b26535")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "9df707fb-a972-4d68-8b69-42c4dc26ba51")
+		(effects
+			(font
+				(size 1.27 1.27)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole exclude_from_pos_files)
+	(pad "1" thru_hole oval
+		(at 0 0)
+		(size 1.8 2.3)
+		(drill 1)
+		(layers "B.Cu" "B.Mask")
+		(remove_unused_layers no)
+		(thermal_bridge_angle 45)
+		(uuid "331319a2-887b-4130-b058-9e4bd36ed953")
+	)
+	(pad "2" thru_hole oval
+		(at 2.54 0)
+		(size 1.8 2.3)
+		(drill 1)
+		(layers "B.Cu" "B.Mask")
+		(remove_unused_layers no)
+		(thermal_bridge_angle 45)
+		(uuid "a20076e9-5a47-48ed-ab07-2a453f4a0978")
+	)
+	(pad "3" thru_hole oval
+		(at 5.08 0)
+		(size 1.8 2.3)
+		(drill 1)
+		(layers "B.Cu" "B.Mask")
+		(remove_unused_layers no)
+		(thermal_bridge_angle 45)
+		(uuid "cbf99098-d732-407a-baa4-1d8fc3b4cfff")
+	)
+	(pad "4" thru_hole oval
+		(at 7.62 0)
+		(size 1.8 2.3)
+		(drill 1)
+		(layers "B.Cu" "B.Mask")
+		(remove_unused_layers no)
+		(thermal_bridge_angle 45)
+		(uuid "cbf4d560-9a46-4a9a-98ec-af5c0049b833")
+	)
+	(embedded_fonts no)
+)

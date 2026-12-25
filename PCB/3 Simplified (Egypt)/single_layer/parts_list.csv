@@ -1,0 +1,16 @@
+Ref,Qty,Part,Note
+U1,2,"Female header 1x19, 2.54 mm",cut from 1x40; the ESP32 DevKitC 38-pin plugs in
+J2/J3,1,"USB-C female breakout board, power","V to TYPE C +, G to TYPE C -; needs 5.1k CC resistors for C-to-C chargers"
+SW1,1,"Rocker switch, 2 pins, 1 A or more",two wires to SWITCH
+J1,1,"Screw terminal 2-pin, 5.08 mm",optional spare 5 V input
+C1,1,"Electrolytic capacitor 1000 uF, 10 V or more","holes 7.62 mm apart, up to 16 mm wide"
+"D4, D5",2,"1N5819 Schottky diode, DO-41",stripe to +5V
+R2-R5,4,Resistor 470 ohm 1/4 W,
+D1,1,LED white 5 mm,
+D2,1,LED yellow 5 mm,
+D3,1,LED green 5 mm,
+D6,1,LED red 5 mm,power light
+BZ1,1,"Buzzer 12 mm, 7.6 mm pins",the tested one
+M1,1,Male header 1x3,servo
+J4,1,Male header 1x4,PN532 reader
+W1,1,"Insulated wire link, 5 cm",top side
