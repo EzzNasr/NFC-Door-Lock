@@ -1,0 +1,150 @@
+{
+ "overlap_mm3_full_travel": {
+  "worst_pairs": {},
+  "pairs_checked": 18,
+  "angle_step_deg": 2.0
+ },
+ "single_axis_limits": {
+  "dx+": 14.625,
+  "dx-": -13.21875,
+  "dy+": 11.15625,
+  "dy-": -13.78125,
+  "dz+": 9.28125,
+  "dz-": -9.9375,
+  "roll+": 23.90625,
+  "roll-": -23.90625
+ },
+ "all_three_axes_at_10_10_8": [
+  [
+   {
+    "dx": -10,
+    "dy": -10,
+    "dz": -8
+   },
+   true
+  ],
+  [
+   {
+    "dx": -10,
+    "dy": -10,
+    "dz": 8
+   },
+   true
+  ],
+  [
+   {
+    "dx": -10,
+    "dy": 10,
+    "dz": -8
+   },
+   true
+  ],
+  [
+   {
+    "dx": -10,
+    "dy": 10,
+    "dz": 8
+   },
+   true
+  ],
+  [
+   {
+    "dx": 10,
+    "dy": -10,
+    "dz": -8
+   },
+   true
+  ],
+  [
+   {
+    "dx": 10,
+    "dy": -10,
+    "dz": 8
+   },
+   true
+  ],
+  [
+   {
+    "dx": 10,
+    "dy": 10,
+    "dz": -8
+   },
+   true
+  ],
+  [
+   {
+    "dx": 10,
+    "dy": 10,
+    "dz": 8
+   },
+   true
+  ]
+ ],
+ "combined_7_7_6_with_tilt": {
+  "tried": 40,
+  "locked": 40
+ },
+ "video_misaligned_door": [
+  {
+   "dx": 7,
+   "dy": -8,
+   "dz": 8,
+   "roll": 1.0
+  },
+  true
+ ],
+ "raised_hook_vs_opening_door_mm3": {
+  "-10": 0,
+  "-5": 0,
+  "0": 0,
+  "5": 0,
+  "10": 0
+ },
+ "release_peg_pull_out_overlap_mm3": 0.0,
+ "self_test_known_clashes_detected": true,
+ "raised_hook_clear_of_door_edge_mm": 6.9,
+ "magnet": {
+  "force_locked_stop_N": 0.74,
+  "force_raised_stop_N": 1.15,
+  "force_if_touching_N": 9.5,
+  "holding_torque_locked_Nm": 0.0283,
+  "holding_torque_raised_Nm": 0.0439,
+  "weight_torque_locked_Nm": 0.0206,
+  "weight_torque_raised_Nm": 0.0038,
+  "raised_hold_over_weight": 11.4,
+  "lift_force_at_knob_N": 0.55,
+  "pull_in_range_deg": 5.5,
+  "hook_and_peg_mass_g": 39.2
+ },
+ "servo": {
+  "stall_Nm": 0.177,
+  "usable_Nm": 0.088,
+  "needed_to_unlock_Nm": 0.0501,
+  "needed_to_lock_Nm": 0.0412,
+  "margin_on_usable": 1.76,
+  "margin_on_stall": 3.53,
+  "fork_angle_locked_deg": -0.7,
+  "position_error_allowed_deg": 2.7,
+  "free_play_each_way_deg": 12.0
+ },
+ "draw_in_force_N": 0.43,
+ "strength": {
+  "pull_N": 200.0,
+  "hook_bending_MPa": 22.6,
+  "hook_factor": 1.99,
+  "front_plate_bending_MPa": 12.3,
+  "front_plate_factor": 3.65,
+  "front_plate_load_N": 344,
+  "hub_pressed_into_base_N": 144,
+  "pin_shear_if_pulled_sideways_MPa": 22.8,
+  "pin_factor": 5.3,
+  "claw_bending_if_pulled_sideways_MPa": 15.3,
+  "claw_factor": 2.94,
+  "torque_on_servo_from_pull_Nm": 0.0
+ },
+ "door_movement_before_hook_stops_it_mm": {
+  "nominal": 9.3,
+  "recessed_8": 17.3,
+  "proud_8": 1.3
+ }
+}
