@@ -34,6 +34,12 @@ Apple Pay has no code of its own: it would go through the bank card reading and 
 
 *The older videos show the fork as one piece, before the magnet link was added. The movement is the same.*
 
+### What is inside
+
+![The lock taken apart in layers, with the name of each part](media/exploded_view.jpg)
+
+[Video: every layer explained](media/exploded_view.mp4) (about a minute). The piece of door frame is cut open to show the rod.
+
 ### Why this version
 
 | Option | Result |
@@ -194,4 +200,4 @@ wood, impacts, wear, heat and creep are not covered.
 | `scene/` | Blender scene and film script, driven by the checked angles |
 | `media/` | Video and pictures |
 
-To rebuild: `pip install cadquery manifold3d scipy numpy bpy pillow`, then run `cad/lock.py`, `cad/checks.py`, `scene/scene.py`, `scene/people.py`, `scene/key.py` and `scene/link.py`.
+To rebuild: `pip install cadquery manifold3d scipy numpy bpy pillow`, then run `cad/lock.py`, `cad/checks.py`, `scene/scene.py`, `scene/people.py`, `scene/key.py`, `scene/link.py` and `scene/explode.py`.
