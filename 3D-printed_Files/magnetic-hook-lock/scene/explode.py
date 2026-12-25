@@ -15,22 +15,23 @@ from scene import lock, p, smooth, FPS, MM, SX
 
 # layer: (parts, how far it moves along the axis in mm, title, what it does)
 LAYERS = [
-    ("servo", 555, "Servo motor", "Turns 90 degrees when a card or phone is accepted."),
-    ("bracket", 460, "Servo bracket", "Holds the motor still, in line with the hook's axis."),
-    ("disc", 390, "Motor disc", "Fixed to the motor. Three magnets sit in its far side."),
-    ("fork", 320, "Fork", "Only the magnets turn it. If the hook is moved by key, they slip."),
-    ("peg", 262, "Red release peg", "Joins fork and hook. From inside, pull it out to free the hook."),
-    ("plate", 165, "Front plate", "Keeps the hook in place and takes the force of a push on the door."),
-    ("hook", 5, "Hook", "Swings down to lock and up to unlock."),
-    ("ring", 5, "Ring on the door", "Extra wide, so the hook still finds it when the door is out of line."),
+    ("servo", 565, "Servo motor", "Turns 90 degrees when a card or phone is accepted."),
+    ("bracket", 470, "Servo bracket", "Holds the motor still, in line with the hook's axis."),
+    ("disc", 400, "Motor disc", "Fixed to the motor. Three magnets sit in its far side."),
+    ("fork", 330, "Fork", "Only the magnets turn it. If the hook is moved by key, they slip."),
+    ("peg", 270, "Red release peg", "Joins fork and hook. From inside, pull it out to free the hook."),
+    ("plate", 196, "Front plate", "Keeps the hook and its holder in place."),
+    ("hook", 95, "Steel hook", "An ordinary 75 x 50 mm angle bracket from a hardware store."),
+    ("holder", 5, "Hook holder", "Printed. Joins the steel hook to the rod, the magnets and the peg."),
+    ("ring", 95, "Ring on the frame", "Extra wide, so the hook still finds it when the door is out of line."),
     ("magnets", 0, "Holding magnets", "Pull the hook the last bit and hold it, locked or unlocked."),
-    ("base", -105, "Base", "Screwed to the frame. Carries the hook and its magnets."),
-    ("rod", -215, "Steel rod through the frame", "The hook turns with it. It links the hook to the key outside."),
-    ("kplate", -290, "Key plate", "Guides the end of the rod on the outside of the frame."),
-    ("arm", -350, "Key arm", "Clamped on the rod. In normal use it swings freely."),
-    ("cam", -402, "Cam", "Turns with the key and pushes the arm round."),
-    ("box", -495, "Outside box", "Covers the end of the rod and holds the key lock."),
-    ("lock", -600, "Key lock", "An ordinary cam lock. Works with no power and no card."),
+    ("base", -105, "Base", "Screwed to the inside of the door. Carries the hook."),
+    ("rod", -200, "Steel rod through the door", "The hook turns with it. It links the hook to the key outside."),
+    ("kplate", -275, "Key plate", "Guides the end of the rod on the outside of the door."),
+    ("arm", -335, "Key arm", "Clamped on the rod. In normal use it swings freely."),
+    ("cam", -390, "Cam", "Turns with the key and pushes the arm round."),
+    ("box", -480, "Outside box", "Covers the end of the rod and holds the key lock."),
+    ("lock", -585, "Key lock", "An ordinary cam lock. Works with no power and no card."),
 ]
 HOLD = 2.9                       # seconds for each layer
 APART, REST = 3.4, 1.3           # seconds to come apart, and to rest before it
@@ -49,7 +50,7 @@ def build():
     dark = S.mat("outside box", (.20, .22, .25), .45); purple = S.mat("arm", (.55, .25, .75), .4)
     yellow = S.mat("cam", (.90, .80, .25), .3, .8); brass = S.mat("brass", (.85, .66, .30), .25, 1.0)
     blue, pink = S.mat("magnet", (.10, .32, .95), .25, .6), S.mat("motor magnet", (.95, .20, .65), .25, .5)
-    wood = S.mat("frame piece", (.72, .56, .38), .6)
+    wood = S.mat("door piece", (.72, .56, .38), .6)
     for n, *_ in LAYERS:
         E[n] = S.empty("layer_" + n); OBJ[n] = []
 
@@ -59,10 +60,11 @@ def build():
     add("bracket", "servo_bracket", lock.servo_bracket(), M("housing"))
     add("disc", "motor_disc", lock.motor_disc(), M("horn")); add("disc", "horn", lock.horn(), M("horn"))
     add("fork", "fork", lock.fork(), M("fork")); add("peg", "release_peg", lock.peg(), M("release"))
-    add("plate", "front_plate", lock.front_plate(), M("front plate")); add("hook", "hook", lock.hook(), M("hook"))
+    add("plate", "front_plate", lock.front_plate(), M("front plate")); add("holder", "holder", lock.hook(), M("hook"))
+    add("hook", "steel_hook", lock.bracket(), S.mat("hook steel", (.62, .65, .70), .42, .55))
     add("ring", "ring", lock.ring(), M("ring")); add("base", "base", lock.base(), M("housing"))
     add("rod", "rod", lock.rod(), steel)
-    add("rod", "frame_piece", lock.box(-50, 57, -50, 60, -p.wall + .2, -.2).cut(lock.cyl(0, 0, -p.wall - 1, 1, 10))
+    add("rod", "door_piece", lock.box(-50, 57, -50, 60, -p.wall + .2, -.2).cut(lock.cyl(0, 0, -p.wall - 1, 1, 10))
         .cut(lock.box(-60, 9, -7, 70, -p.wall - 1, 1)), wood)          # cut open to show the rod
     add("kplate", "key_plate", lock.key_plate(), dark); add("arm", "key_arm", lock.key_arm(), purple)
     add("cam", "cam", lock.cam().rotate((0, 0, 0), (0, 0, 1), p.cam_rest), yellow)
@@ -99,7 +101,7 @@ def pose(u):
     """u = 0 together, 1 apart"""
     for n, d, *_ in LAYERS:
         E[n].location = (0, -d * u * MM, 0)
-    E["ring"].location = (SX * 28 * u * MM, -5 * u * MM, -12 * u * MM)
+    E["ring"].location = (SX * 30 * u * MM, -5 * u * MM, -12 * u * MM)
     v = smooth(.25, 1, u)
     for o, z, (x, y, dz) in E["loose"]:
         o.location = (SX * x * v * MM, -(z * u + dz * v) * MM, y * v * MM)
@@ -228,9 +230,9 @@ def film(src, path):
     for j in range(round(1.0 * FPS)):
         u = ease(min(j / (.9 * FPS), 1)); v = tuple(a + (b - a) * u for a, b in zip(prev, full)); send(Image.blend(view(v, before), view(v, pic), u))
     im = view(full, pic); d = ImageDraw.Draw(im, "RGBA")
-    UP = {"bracket": 90, "fork": 150, "ring": 170, "magnets": 95, "rod": 110, "arm": 262, "box": 95}
-    DOWN = {"servo": 60, "disc": 128, "peg": 70, "plate": 112, "hook": 75, "base": 50, "kplate": 160, "cam": 90, "lock": 190}
-    SIDE = {"magnets": 78, "peg": 50}
+    UP = {"bracket": 90, "fork": 150, "ring": 175, "hook": 115, "magnets": 95, "rod": 110, "arm": 262, "box": 95}
+    DOWN = {"servo": 60, "disc": 128, "peg": 70, "plate": 112, "holder": 118, "base": 50, "kplate": 160, "cam": 90, "lock": 190}
+    SIDE = {"magnets": 78, "peg": 50, "hook": -40}
     for k, (nm, _, title, _t) in enumerate(LAYERS):         # names on the whole picture
         x, y_ = spot[k][0] * W, spot[k][1] * H; f = ft(20)
         ly = an[nm][4] * H - UP[nm] if nm in UP else an[nm][5] * H + DOWN[nm]
@@ -268,7 +270,7 @@ def main():
         for u in (0, .3):
             pose(u); S.render(out / f"u{u}.png")
         big(out, 1920, 1080); return
-    r.resolution_x, r.resolution_y = 1920, 1080
+    r.resolution_x, r.resolution_y = 1600, 900
     for i in sorted(set(unique())):
         f = out / f"e{i:04d}.png"
         if int(sys.argv[3]) <= i < int(sys.argv[4]) and not f.exists():

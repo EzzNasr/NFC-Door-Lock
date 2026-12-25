@@ -129,7 +129,7 @@ def build():
     R["disc"] = empty("motor_axis", parent=root)
     add_part("motor_disc", lock.motor_disc(), M["horn"], R["disc"])
     add_part("horn", lock.horn(), M["horn"], R["disc"])
-    for i, (x, y) in enumerate(lock.FRAME_SCREWS):
+    for i, (x, y) in enumerate(lock.DOOR_SCREWS):
         add_part(f"screw{i}", lock.cyl(x, y, lock.plate_z - 2.5, lock.plate_z + 0.3, 8), M["steel"], root)
     for i, (x, y) in enumerate(lock.LEGS):
         zt = p.case_top_z + p.sv_tab
@@ -210,7 +210,7 @@ def pose(hook=0.0, fork=None, peg_out=0.0, peg_away=0.0, door=0.0, dx=0.0, dy=0.
     R["peg"].location = (-SX * 0.5 * peg_away * MM, -(peg_out + 0.4 * peg_away) * MM, -peg_away * MM)
     R["hinge"].rotation_euler = (0, 0, SX * math.radians(door))
     # tilt is about the ring centre, as in the checks
-    c = Vector((SX * (p.claw_r - 2 - p.door_edge - DOOR_W) * MM, 0, -18 * MM))
+    c = Vector((SX * (p.br_x + p.br_l - p.door_edge - DOOR_W) * MM, 0, -18 * MM))
     r = Matrix.Rotation(-SX * math.radians(roll), 4, "Y")
     R["door"].matrix_basis = Matrix.Translation(Vector((SX * dx * MM, -dz * MM, dy * MM))) @ Matrix.Translation(c) @ r @ Matrix.Translation(-c)
 
