@@ -79,8 +79,10 @@ The lock's long rod is then not needed either. It has to become a short pivot th
 
 **Mounting:** four wood screws into the frame, as in the lock's own design. Adhesive is the builder's choice: it has not been calculated, and the strength figures assume screws.
 
+**Hole:** a hole through the door is fine, either a new one or the one of the old lock. The old lock is disabled and stays unused for now.
+The design places the hole 110 mm from the hook's pivot and 76 mm above it. A hole elsewhere means a different lever length.
+
 ## Open questions
-None of these is settled. Do not print or drill before they are.
-1. May the door get a 32 mm hole 50 mm from its edge, and how thick is the door?
-2. Can the hole and cylinder of a key lock already in the door be reused, so that no new hole is needed?
-3. Is the gap between door and frame covered from outside?
+Do not print or drill before these are settled.
+1. How thick is the door? The cylinder and its screws must match.
+2. Is the gap between the closed door and the frame covered from outside?
