@@ -4,7 +4,11 @@ A servo-driven hook that drops into a large ring on the door. It is made for doo
 
 ![Lock in the locked position](media/locked.jpg)
 
-**[Watch the video](media/magnetic_hook_lock.mp4)** (37 s) or the [short close-up](media/unlocking_mechanism.mp4) (8 s)
+**[Watch the video](media/magnetic_hook_lock.mp4)** (37 s) or the [short close-up](media/unlocking_mechanism.mp4) (8 s).
+
+**[Five ways to open the door](media/ways_to_unlock.mp4)** (27 s): NFC card, Apple Pay, Visa card, Wi-Fi page, and by hand from inside.
+Only the NFC card has been tested, on the breadboard. Bank cards and Wi-Fi are in the firmware but untested on the hardware.
+Apple Pay has no code of its own: it would go through the bank card reading and may not work.
 
 > **Status:** designed and checked by calculation. Not yet printed or tested on a door.
 > This is a light-duty project lock, not a security lock.
@@ -151,4 +155,4 @@ wood, impacts, wear, heat and creep are not covered.
 | `scene/` | Blender scene and film script, driven by the checked angles |
 | `media/` | Video and pictures |
 
-To rebuild: `pip install cadquery manifold3d scipy numpy bpy pillow`, then run `cad/lock.py`, `cad/checks.py` and `scene/scene.py`.
+To rebuild: `pip install cadquery manifold3d scipy numpy bpy pillow`, then run `cad/lock.py`, `cad/checks.py`, `scene/scene.py` and `scene/people.py`.
