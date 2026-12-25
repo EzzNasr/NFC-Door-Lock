@@ -1,0 +1,18 @@
+ERC report (2026-12-25T03:30:04+0000, Encoding UTF8)
+Report includes: Errors, Warnings, Exclusions
+
+***** Sheet /
+[pin_not_connected]: Pin not connected
+    ; error
+    @(143.51 mm, 142.24 mm): Symbol #FLG01 Pin 1 [Power output, Line]
+[pin_not_connected]: Pin not connected
+    ; error
+    @(149.86 mm, 142.24 mm): Symbol #FLG02 Pin 1 [Power output, Line]
+[footprint_link_issues]: The current configuration does not include the footprint library 'PCB design'.
+    ; warning
+    @(119.38 mm, 90.17 mm): Symbol U2 [ESP32-DEVKITC]
+[lib_symbol_issues]: The current configuration does not include the symbol library 'ESP32-DEVKITC'
+    ; warning
+    @(119.38 mm, 90.17 mm): Symbol U2 [ESP32-DEVKITC]
+
+ ** ERC messages: 4  Errors 2  Warnings 2
