@@ -119,19 +119,29 @@ def build():
     for k, m in (("base", "house"), ("front_plate", "plate"), ("servo_bracket", "house")):
         add_part(k, lock.PRINTED[k](), M[m], root)
     add_part("servo", lock.servo(), M["servo"], root)
-    add_part("bolt", lock.bolt(), M["steel"], root)
     R["hook"] = empty("hook_pivot", parent=root)
     add_part("hook", lock.hook(), M["hook"], R["hook"])
+    add_part("rod", lock.rod(), M["steel"], R["hook"])
     R["peg"] = empty("peg_slide", parent=R["hook"])
     add_part("release_peg", lock.peg(), M["peg"], R["peg"])
     R["fork"] = empty("fork_axis", parent=root)
     add_part("fork", lock.fork(), M["fork"], R["fork"])
-    add_part("horn", lock.horn(), M["horn"], R["fork"])
+    R["disc"] = empty("motor_axis", parent=root)
+    add_part("motor_disc", lock.motor_disc(), M["horn"], R["disc"])
+    add_part("horn", lock.horn(), M["horn"], R["disc"])
     for i, (x, y) in enumerate(lock.FRAME_SCREWS):
         add_part(f"screw{i}", lock.cyl(x, y, lock.plate_z - 2.5, lock.plate_z + 0.3, 8), M["steel"], root)
     for i, (x, y) in enumerate(lock.LEGS):
         zt = p.case_top_z + p.sv_tab
         add_part(f"leg_screw{i}", lock.cyl(x, y, zt, zt + 2, 5.5), M["steel"], root)
+
+    # magnets: two in the hook, two in the base stops
+    mg = mat("magnet", (.10, .32, .95), .25, 0.6)
+    y0, t0 = lock.HOOK_RECESS, p.mag_t
+    for nm, ang, ya, par in (("hook_low", 0, p.arm_lo + y0, R["hook"]), ("hook_high", 0, p.arm_hi - y0 - t0, R["hook"]),
+                             ("stop_low", 0, p.arm_lo - p.mag_gap_locked + y0 - t0, root), ("stop_high", p.travel, p.arm_hi + p.mag_gap_raised - y0, root)):
+        c = lock.cq.Workplane("XZ", origin=(p.mag_r, ya, lock.z_mid)).circle(p.mag_d / 2).extrude(-t0).rotate((0, 0, 0), (0, 0, 1), ang)
+        R["mag_" + nm] = add_part("magnet_" + nm, c, mg, par)
 
     # door: hinge empty -> misalignment empty -> door parts
     hx = p.door_edge + DOOR_W
@@ -177,12 +187,26 @@ def build():
     R["cam"] = bpy.data.objects.new("cam", cam); sc.collection.objects.link(R["cam"]); sc.camera = R["cam"]
 
 
-def pose(hook=0.0, fork=None, peg_out=0.0, peg_away=0.0, door=0.0, dx=0.0, dy=0.0, dz=0.0, roll=0.0):
+def pose(hook=0.0, fork=None, peg_out=0.0, peg_away=0.0, door=0.0, dx=0.0, dy=0.0, dz=0.0, roll=0.0, cut=0, disc=None):
     """Angles in degrees and offsets in mm, in the CAD axes used by the checks."""
     fork = MO["fork_locked"] if fork is None else fork
     # a turn from CAD x towards CAD y, seen in the Blender axes
+    for o in bpy.data.objects:
+        if o.name in ("front_plate", "servo_bracket", "servo", "rod", "release_peg", "fork", "motor_disc", "horn") or "screw" in o.name:
+            o.hide_render = bool(cut)
+    for n in ("base", "hook"):
+        o = bpy.data.objects[n]
+        if cut and "cut" not in o.modifiers:
+            k = bpy.data.objects.get("cutter") or add_box("cutter", -200, 200, -200, 200, lock.z_mid, 120, bpy.data.materials["hook"], R["root"])
+            k.hide_render = True
+            if not k.get("ok"):              # the mirrored box has its faces inside out
+                k.data.flip_normals(); k["ok"] = 1
+            m = o.modifiers.new("cut", "BOOLEAN"); m.object, m.operation, m.solver = k, "DIFFERENCE", "EXACT"
+        if "cut" in o.modifiers:
+            o.modifiers["cut"].show_render = o.modifiers["cut"].show_viewport = bool(cut)
     R["hook"].rotation_euler = (0, -SX * math.radians(hook), 0)
     R["fork"].rotation_euler = (0, -SX * math.radians(fork), 0)
+    R["disc"].rotation_euler = (0, -SX * math.radians(fork if disc is None else disc), 0)
     R["peg"].location = (-SX * 0.5 * peg_away * MM, -(peg_out + 0.4 * peg_away) * MM, -peg_away * MM)
     R["hinge"].rotation_euler = (0, 0, SX * math.radians(door))
     # tilt is about the ring centre, as in the checks
@@ -215,6 +239,7 @@ def stroke(kind, t0, dur, t):
 FAR = ((0.50, -1.25, 1.42), (-0.17, 0, 1.04), 44)
 NEAR = ((0.10, -0.42, 1.20), (-0.030, -0.015, 1.066), 47)
 SIDE = ((-0.16, -0.40, 1.245), (-0.058, -0.015, 1.066), 40)
+CUT = ((-0.02, -0.42, 1.12), (-0.022, 0, 1.078), 46)
 UP = dict(fork=MO["fork_unlocked"], hook=MO["travel"])
 STOP = p.hook_z0 - p.ring_back           # door movement until the hook stops it
 STOP_DEG = math.degrees(STOP / (DOOR_W - 40))
@@ -251,13 +276,21 @@ def shot_release(t):
 
 
 MIS_CAPTION = "Door out of line: 8 mm low, 8 mm towards the room, 7 mm sideways, tilted 1°. It still locks."
+def shot_magnets(t):
+    """Front removed and the solid parts cut level with the magnets."""
+    a = stroke("unlock", .8, 2.0, t) if t < 3.6 else stroke("lock", 3.9, 2.0, t)
+    return dict(a, cut=1), CUT
+
+
 SHOTS = [("Locked. The hook holds the door shut.", shot_pull, 4.2),
          ("Unlock: the fork pushes the hook up, a magnet pulls it home.", shot_unlock, 4.4),
          ("The door is free to open.", shot_open, 4.8),
          ("Lock: the hook drops through the wide ring.", shot_lock, 4.0),
          (MIS_CAPTION, shot_shift, 2.9),
          (MIS_CAPTION, shot_mis, 4.6),
-         ("No power? From inside: pull the red peg out, lift the hook.", shot_release, 5.2)]
+         ("No power? From inside: pull the red peg out, lift the hook.", shot_release, 5.2),
+         ("Cut open: the blue magnets pull the hook home at each end and hold it.", shot_magnets, 6.6)]
+ORDER = [0, 1, 7, 2, 3, 4, 5, 6]         # order in the film
 
 
 def timeline():
@@ -279,7 +312,7 @@ def moving_box(frames):
     from bpy_extras.object_utils import world_to_camera_view as proj
     pts, first = [], frames[0][2]
     keys = {k for f in frames for k in {**first, **f[2]} if f[2].get(k) != first.get(k)}
-    grp = {"hook": "hook", "peg_out": "peg", "peg_away": "peg", "fork": "fork"}
+    grp = {"cut": "hook", "hook": "hook", "peg_out": "peg", "peg_away": "peg", "fork": "fork"}
     if keys - set(grp):
         return 0, 1, 0, 1
     for f in frames[::3] + frames[-1:]:
@@ -303,9 +336,9 @@ def film(src, path, shots=()):
                            "-i", "-", "-c:v", "libx264", "-preset", "slow", "-crf", "21", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
                            "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:v", "+bitexact", str(path)], stdin=subprocess.PIPE)
     base, cur, last = None, None, None
-    for i, (shot, cap, ps, cam) in enumerate(tl):
-        if shots and shot not in shots:
-            continue
+    order = shots or ORDER
+    for i in sorted((i for i, a in enumerate(tl) if a[0] in order), key=lambda i: (order.index(tl[i][0]), i)):
+        shot, cap, ps, cam = tl[i]
         if shot != cur:
             cur, base = shot, None
         if last != (shot, un[i]):

@@ -11,7 +11,7 @@ import numpy as np
 import manifold3d as m3
 from scipy.integrate import quad
 from scipy.optimize import brentq
-from scipy.special import j1
+from scipy.special import j0, j1
 import lock
 from lock import p
 
@@ -21,7 +21,7 @@ OUT = Path(__file__).resolve().parent.parent / "checks"
 G = 9.81
 RHO = 1.27e-6          # kg/mm3, PETG, taken as solid (heavier than a real print)
 MU = 0.35              # plastic on steel / plastic on plastic, dry
-MU_MAG = 1.05
+MU_LINK = 0.25         # fork on motor disc, smooth and greased
 BR = 1.18              # T, N35 magnet
 SERVO_STALL = 1.8 * G / 100   # N m, SG90 data sheet value at 4.8 V (1.8 kgf cm)
 SERVO_USABLE = 0.5 * SERVO_STALL   # half of stall: weak 5 V supply, cheap copies
@@ -101,19 +101,64 @@ def friction():
     return MU * m * G * p.pin_d / 2e3 + MU * m * G * 7 / 1e3        # pin plus side face
 
 
+# ---- magnet link between motor and fork ---------------------------------------
+@lru_cache(None)
+def link_tables():
+    """Energy and pull of one magnet pair against sideways offset, at the link's gap."""
+    R, t = p.mag_d / 2e3, p.mag_t / 1e3
+    k = np.linspace(1, 12000, 12000); dk = k[1] - k[0]
+    f = math.pi * BR**2 * R**2 / (4e-7 * math.pi) * j1(k * R) ** 2 * np.exp(-k * p.link_gap / 1e3) * (1 - np.exp(-k * t)) ** 2 * dk
+    d = np.linspace(0, 2.05 * p.link_r / 1e3, 300)
+    return d, np.array([-(f / k**2 * j0(k * x)).sum() for x in d]), np.array([(f / k * j0(k * x)).sum() for x in d])
+
+
+@lru_cache(None)
+def link():
+    """Angle fork minus motor (deg), torque pulling the fork ahead (N m), friction (N m)."""
+    d, U, F = link_tables()
+    ph = np.arange(-110, 110.01, 0.25)
+    e, n = np.zeros_like(ph), np.zeros_like(ph)
+    for a in p.link_angles:
+        for b in p.link_angles:
+            c = 2 * p.link_r / 1e3 * np.abs(np.sin(np.radians(a + ph - b) / 2))
+            e += np.interp(c, d, U); n += np.interp(c, d, F)
+    r = (p.spigot_d / 2 + 0.9) / 1e3
+    return ph, -np.gradient(e, np.radians(ph)), MU_LINK * np.maximum(n, 0) * r, n
+
+
+def link_follow(motor, fork, lo, hi):
+    """Where the fork ends when the motor runs through these angles and the peg keeps the fork in lo..hi."""
+    ph, tq, fr, _ = link()
+    for m in motor:
+        for _ in range(4000):
+            x = fork - m
+            t = np.interp(x, ph, tq)
+            if abs(t) <= np.interp(x, ph, fr): break
+            new = min(max(fork + math.copysign(0.05, t), lo), hi)
+            if new == fork: break
+            fork = new
+    return fork
+
+
 # ---- job functions (run in parallel) ----------------------------------------
 def job_travel(theta):
     """Hook at theta, fork anywhere it can be while the hook is there."""
     r = {}
     h, pg = moving(theta)
-    fixed = ["base", "front_plate", "servo_bracket", "servo", "bolt", "ring"]
+    fixed = ["base", "front_plate", "servo_bracket", "servo", "rod", "ring"]
+    turned = {f: rot(M()[f], theta) if f == "rod" else M()[f] for f in fixed}      # the rod turns with the hook
     for f in fixed:
-        r["hook-" + f] = hit(h, M()[f])
-        r["peg-" + f] = hit(pg, M()[f])
+        r["hook-" + f] = hit(h, turned[f])
+        r["peg-" + f] = hit(pg, turned[f])
     for d in (-p.fork_play + 0.3, 0, p.fork_play - 0.3):
-        fk = rot(M()["fork"], theta + d) + rot(M()["horn"], theta + d)
-        for f in ["base", "front_plate", "servo_bracket", "bolt"]:
-            r["fork-" + f] = max(r.get("fork-" + f, 0), hit(fk, M()[f]))
+        fk = rot(M()["fork"], theta + d)
+        md = rot(M()["motor_disc"] + M()["horn"], theta + d)
+        for f in ["front_plate", "servo_bracket", "servo", "rod"]:
+            r["disc-" + f] = max(r.get("disc-" + f, 0), hit(md, turned[f]))
+        r["disc-peg"] = max(r.get("disc-peg", 0), hit(md, pg))
+        r["disc-fork"] = max(r.get("disc-fork", 0), max(hit(rot(md, s), rot(M()["fork"], theta + d)) for s in (0, 40, -80)))
+        for f in ["base", "front_plate", "servo_bracket", "rod"]:
+            r["fork-" + f] = max(r.get("fork-" + f, 0), hit(fk, turned[f]))
         r["fork-peg"] = max(r.get("fork-peg", 0), hit(fk, pg))
         r["fork-hook"] = max(r.get("fork-hook", 0), hit(fk, h))
     return theta, r
@@ -157,7 +202,7 @@ def job_limit(a):
 
 def job_peg(_):
     """Pull the release peg straight out with the lock closed, and prove the checker can see a clash."""
-    others = ["hook", "front_plate", "servo_bracket", "servo", "ring", "base"]
+    others = ["motor_disc", "hook", "front_plate", "servo_bracket", "servo", "ring", "base"]
     pg, fk = M()["release_peg"], rot(M()["fork"], 0)
     worst = max(max(hit(pg.translate([0, 0, s]), M()[o]) for o in others) + hit(pg.translate([0, 0, s]), fk) for s in range(0, 41, 2))
     clash = hit(rot(M()["hook"], -3), M()["base"]) > 1 and hit(rot(M()["fork"], 20), M()["release_peg"]) > 1
@@ -180,6 +225,31 @@ def job_open(dx):
             q = g.translate([-860, 0, 40]).rotate([0, a, 0]).translate([860, 0, -40])
             worst = max(worst, hit(q, h), hit(q, pg), hit(q, M()["front_plate"]), hit(q, M()["base"]))
     return dx, worst
+
+
+def cam_push():
+    """Angle by which the cam's middle trails the dog when they touch."""
+    return math.degrees(math.asin((p.cam_w + p.dog_d) / 2 / p.dog_r))
+
+
+def job_key(_):
+    """Key release: free in normal use, and lifts the hook all the way when the key turns."""
+    g = M(); fixed = g["key_box"] + g["key_plate"] + g["cam_lock"]; rest = rot(g["cam"], p.cam_rest)
+    normal = max(hit(rot(g["key_arm"], t), fixed) + hit(rot(g["key_arm"], t), rest) for t in np.arange(0, p.travel + 0.1, 2))
+    turn, touch = 0, []
+    for c in np.arange(p.cam_rest, p.cam_rest + 90.1, 2.5):
+        t = min(max(0, c + cam_push()), p.travel); q = rot(g["cam"], min(c, p.travel - cam_push()))
+        turn = max(turn, hit(q, rot(g["key_arm"], t + 0.2)), hit(q, fixed), hit(rot(g["key_arm"], t), fixed))
+        if 0 < c + cam_push() < p.travel:
+            touch.append(hit(q, rot(g["key_arm"], t - 1.5)) > 0)
+    still = max(hit(g["rod"], g[k]) for k in ("base", "front_plate", "hook", "key_plate", "key_arm", "cam_lock")) + hit(g["rod"], rest)
+    return normal, turn, all(touch), still
+
+
+def key_limits(w):
+    """Free angle left at rest and the hook angle reached, for a cam of width w."""
+    a = math.degrees(math.asin((w + p.dog_d) / 2 / p.dog_r))
+    return round(-(p.cam_rest + a), 1), round(min(p.cam_rest + 90 + a, p.travel), 1)
 
 
 def job_unlocked_clear(_):
@@ -216,6 +286,7 @@ def main():
         c = ex.map(job_combo, full + combos + [demo])
         d = ex.map(job_open, (-10, -5, 0, 5, 10))
         pg = ex.submit(job_peg, 0)
+        ky = ex.submit(job_key, 0)
         worst = {}
         for th, r in a:
             for k, v in r.items():
@@ -229,6 +300,7 @@ def main():
         res["video_misaligned_door"] = cc[-1]
         res["raised_hook_vs_opening_door_mm3"] = {str(k): round(v, 3) for k, v in d}
         res["release_peg_pull_out_overlap_mm3"] = round(pg.result()[0], 3)
+        kn, kt, kc, ks = ky.result()
         res["self_test_known_clashes_detected"] = pg.result()[1]
     x, y = job_unlocked_clear(0)
     res["raised_hook_clear_of_door_edge_mm"] = round(p.door_edge - x, 1)
@@ -245,12 +317,42 @@ def main():
                      "pull_in_range_deg": round(eps, 1), "hook_and_peg_mass_g": round(m * 1e3, 1)}
     # fork centre window: finger must bring the hook into pull-in range, without pressing on the stop
     lo, hi = p.travel - eps + beta - 90, p.travel + beta - 90
+    ph, ltq, lfr, ln = link(); mid = len(ph) // 2
+    peak = float(np.abs(ltq).max())
+    lag = float(ph[mid + np.argmax(np.abs(ltq[mid:]) > lfr[mid:])])         # friction can leave the fork this far behind
+    give = float(ph[mid + np.argmax(np.abs(ltq[mid:]) > 0.35 * peak)])      # the link gives this much when the fork meets the stop
+    lo, hi = lo + lag, hi + give
     c0 = round((lo + hi) / 2, 1)
     res["servo"] = {"stall_Nm": round(SERVO_STALL, 3), "usable_Nm": round(SERVO_USABLE, 3),
                     "needed_to_unlock_Nm": round(up, 4), "needed_to_lock_Nm": round(down, 4),
                     "margin_on_usable": round(SERVO_USABLE / max(up, down), 2), "margin_on_stall": round(SERVO_STALL / max(up, down), 2),
                     "fork_angle_locked_deg": c0, "position_error_allowed_deg": round((hi - lo) / 2, 1),
                     "free_play_each_way_deg": beta}
+    # key release: lift the hook while turning a servo that still holds at full stall torque
+    slip = peak + float(lfr[mid])
+    tq = min(SERVO_STALL, slip) + up
+    up_run, down_run = np.arange(c0, c0 + 90.1, 0.5), np.arange(c0 + 90, c0 - 0.1, -0.5)
+    f1 = link_follow(up_run, p.travel - p.fork_play, p.travel - p.fork_play, p.travel + p.fork_play)
+    f2 = link_follow(down_run, link_follow(up_run, c0, -p.fork_play, p.fork_play), -p.fork_play, p.fork_play)
+    res["magnet_link"] = {"pairs": len(p.link_angles), "gap_mm": p.link_gap, "pull_between_parts_N": round(float(ln[mid]), 1),
+                          "grip_Nm": round(peak, 3), "friction_Nm": round(float(lfr[mid]), 3), "slips_at_most_Nm": round(slip, 3),
+                          "grip_over_need": round(peak / max(up, down), 2), "servo_stall_over_slip": round(SERVO_STALL / slip, 2),
+                          "fork_lag_deg": round(lag, 1),
+                          "after_key_next_unlock_leaves_offset_deg": round(f1 - (c0 + 90), 1), "after_jam_next_lock_leaves_offset_deg": round(f2 - c0, 1)}
+    assert peak > 1.5 * max(up, down) and slip < 0.8 * SERVO_STALL
+    root = 3.14                                             # M4 thread root, mm
+    t_rod = 0.577 * BOLT_YIELD * math.pi * root**3 / 16 / 1e3
+    t_hex = PETG_YIELD * (7 / math.sqrt(3)) ** 2 * 6.4 / 2 / 1e3
+    t_arm = t_hex * 2.6 / 6.4
+    dog = tq * 1e3 / p.dog_r * (28 - p.lock_len) / (math.pi * p.dog_d**3 / 32)
+    length = p.wall + 44.3
+    twist = math.degrees(tq * 1e3 * length / (77000 * math.pi * root**4 / 32))
+    res["key_release"] = {"overlap_normal_use_mm3": round(kn, 3), "overlap_key_turning_mm3": round(kt, 3), "overlap_rod_mm3": round(ks, 3),
+                          "cam_stays_on_dog": kc, "free_angle_and_hook_angle_by_cam_width": {str(w): key_limits(w) for w in (12, 14, 16)},
+                          "hook_must_reach_deg": round(p.travel - eps, 1), "torque_dead_servo_free_Nm": round(up, 3),
+                          "torque_with_servo_holding_Nm": round(tq, 3), "rod_yield_Nm": round(t_rod, 2), "nuts_in_hook_Nm": round(t_hex, 2),
+                          "nut_in_arm_Nm": round(t_arm, 2), "dog_bending_factor": round(PETG_YIELD / dog, 1), "rod_twist_deg": round(twist, 1),
+                          "rod_length_mm": round(length)}
     tip = SERVO_USABLE / (p.claw_r / 1e3)
     a = math.radians(45)
     res["draw_in_force_N"] = round(tip * (math.cos(a) - MU * math.sin(a)) / (math.sin(a) + MU * math.cos(a)), 2)

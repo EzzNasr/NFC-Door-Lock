@@ -54,10 +54,18 @@ class P:
     peg_r: float = 28.0
     peg_d: float = 8.0
     fork_play: float = 12.0      # degrees each way
-    fork_z0: float = 32.0
+    fork_z0: float = 31.0
     fork_t: float = 4.0
+    # magnet link between motor and fork: 3 pairs of the same discs
+    link_r: float = 14.5
+    link_angles: tuple = (55.0, 140.0, -100.0)   # uneven, so all three meet in one position only
+    link_face: float = 0.6       # fork to motor disc
+    link_gap: float = 0.8        # magnet to magnet
+    link_rim: float = 18.5
+    spigot_d: float = 10.0
+    disc_t: float = 4.0
     # servo (SG90 type)
-    case_top_z: float = 40.4
+    case_top_z: float = 46.2
     sv_l: float = 22.7
     sv_w: float = 12.2
     sv_h: float = 22.7
@@ -71,6 +79,21 @@ class P:
     ring_wall: float = 4.5
     ring_front: float = 5.5
     funnel: float = 4.0
+    # key release on the outside
+    wall: float = 100.0          # frame thickness, room face to outside face (measure this)
+    nut_pocket: float = 6.6      # two thin-set M4 nuts locked together in the hook
+    box: float = 80.0            # outside box, square
+    box_d: float = 44.0          # how far it stands out
+    box_r: float = 36.0          # room inside for the cam
+    lock_d: float = 19.0         # barrel of an ordinary 20 mm cam lock
+    lock_flat: float = 16.0
+    lock_len: float = 20.0       # head to cam
+    cam_w: float = 14.0          # 12 to 16 fits
+    cam_l: float = 30.0          # centre to end, 24 to 34 fits
+    cam_t: float = 2.5
+    cam_rest: float = -45.0      # key turns the cam from here by 90 degrees
+    dog_r: float = 16.0
+    dog_d: float = 6.0
 
 
 p = P()
@@ -81,6 +104,8 @@ z_mid = p.hook_z0 + p.hook_t / 2
 base_z = p.hook_z0 - p.gap            # floor of the base
 wall_z = hook_z1 + p.gap              # top of the base walls
 plate_z = wall_z + p.plate_t
+disc_z = p.fork_z0 + p.fork_t + p.link_face
+horn_z = disc_z + p.disc_t - 1.8
 
 
 def wp(z=0):
@@ -102,6 +127,10 @@ def box(x0, x1, y0, y1, z0, z1):
 def pol(r, a, off=0.0):
     a = math.radians(a)
     return (r * math.cos(a) - off * math.sin(a), r * math.sin(a) + off * math.cos(a))
+
+
+def hexa(z0, z1, af):
+    return wp(z0).polygon(6, af / math.cos(math.pi / 6)).extrude(z1 - z0)
 
 
 def sector(r, a0, a1, z0, z1):
@@ -137,7 +166,6 @@ def base():
     b = b.cut(cav)
     b = b.union(cyl(0, 0, base_z - 1, base_z + p.gap - 0.1, 14))        # low-friction boss
     b = b.cut(cyl(0, 0, -1, wall_z, p.pin_hole))
-    b = b.cut(wp(0).polygon(6, 7.3 / math.cos(math.pi / 6)).extrude(4.0))   # bolt head, 7 mm hex
     for x, y in FRAME_SCREWS:
         b = b.cut(cyl(x, y, -1, wall_z + 1, 4.6))
     for x, y in LEGS:
@@ -161,7 +189,6 @@ def front_plate():
         s = s.union(cyl(*pol(p.peg_r, a), wall_z - 1, p.rib_z + 1, 2 * hw))
     f = f.cut(s, clean=False)
     f = f.cut(cyl(0, 0, wall_z - 1, plate_z + 1, p.pin_hole), clean=False)
-    f = f.cut(wp(plate_z - 3.6).polygon(6, 7.3 / math.cos(math.pi / 6)).extrude(5), clean=False)   # M4 nut
     for x, y in FRAME_SCREWS:
         f = f.cut(cyl(x, y, wall_z - 1, p.rib_z + 1, 4.6), clean=False)
         f = f.cut(cyl(x, y, plate_z - 2.5, p.rib_z + 1, 9.2), clean=False)
@@ -202,25 +229,43 @@ def hook():
            .polyline([(p.arm_lo - 1, z0 - 1), (p.arm_lo + 3, z0 - 1), (p.arm_lo - 1, z0 + 3)]).close().extrude(22))
     h = h.cut(bev)
     h = h.cut(cyl(0, 0, z0 - 1, z1 + 1, p.pin_hole))
+    h = h.cut(hexa(z1 - p.nut_pocket, z1 + 1, 7.3))          # two M4 nuts: the hook turns with the rod
     h = h.cut(cyl(p.peg_r, 0, z1 - 6.5, z1 + 1, p.peg_d + 0.5))
     h = h.cut(cyl(p.peg_r, 0, z1 - 6.5 - p.mag_t - 0.2, z1, p.mag_d + p.mag_fit))
     h = h.cut(magnet_cut(0, p.arm_lo, 1, HOOK_RECESS)).cut(magnet_cut(0, p.arm_hi, -1, HOOK_RECESS))
     return h
 
 
+def link_pockets(z0, z1):
+    c = None
+    for a in p.link_angles:
+        q = cyl(*pol(p.link_r, a), z0, z1, p.mag_d + p.mag_fit)
+        c = q if c is None else c.union(q)
+    return c
+
+
 def fork():
+    """Turns freely on the motor disc. Only magnets carry it round."""
     z0, z1 = p.fork_z0, p.fork_z0 + p.fork_t
     half = p.peg_r * math.sin(math.radians(p.fork_play)) + p.peg_d / 2
-    f = cyl(20, 0, z0, z1, 33).union(cyl(0, 0, z0, z1, 21)).union(box(-18.5, 0, -4.5, 4.5, z0, z1))
-    f = f.union(box(0, 14, -10.5, 10.5, z0, z1))
+    f = cyl(20, 0, z0, z1, 33).union(cyl(0, 0, z0, z1, 2 * p.link_rim))
     jaw = box(20, 50, -half, half, z0 - 1, z1 + 1).union(cyl(20, 0, z0 - 1, z1 + 1, 2 * half - 1.2))
     f = f.cut(jaw).intersect(cyl(0, 0, z0, z1, 72))
-    # two-arm servo horn, from the wall side, with loose fit
-    f = f.cut(cyl(0, 0, z0 - 1, z1 + 1, 7.6))
-    f = f.cut(poly([(-17.5, -2.4), (0, -3.4), (10.4, -2.8), (10.4, 2.8), (0, 3.4), (-17.5, 2.4)], z0 - 1, z0 + 1.8))
+    f = f.cut(cyl(0, 0, z0 - 1, z1 + 1, p.spigot_d + 0.4))
+    return f.cut(link_pockets(z1 - p.mag_t - 0.1, z1 + 1))
+
+
+def motor_disc():
+    """Fixed to the servo horn. Its magnets face the ones in the fork."""
+    z0, z1, zh = disc_z, disc_z + p.disc_t, horn_z
+    d = cyl(0, 0, z0, z1, 2 * p.link_rim)
+    d = d.union(cyl(0, 0, z0 - p.link_face, z0 + 1, p.spigot_d + 3.2))          # shoulder the fork runs on
+    d = d.union(cyl(0, 0, p.fork_z0 + 0.4, z0 + 1, p.spigot_d))
+    d = d.cut(cyl(0, 0, p.fork_z0 - 1, z1 + 1, 5.2)).cut(cyl(0, 0, zh, z1 + 1, 7.6))
+    d = d.cut(poly([(-17.0, -2.4), (0, -3.4), (10.4, -2.8), (10.4, 2.8), (0, 3.4), (-17.0, 2.4)], zh, z1 + 1))
     for x in (-14, -10, 8):
-        f = f.cut(cyl(x, 0, z0 - 1, z1 + 1, 1.6))
-    return f
+        d = d.cut(cyl(x, 0, z0 - 1, z1 + 1, 1.6))
+    return d.cut(link_pockets(z0 - 1, z0 + p.mag_t + 0.1))
 
 
 def peg():
@@ -294,27 +339,85 @@ def servo():
 
 
 def horn():
-    z = p.fork_z0
+    z = horn_z
     h = poly([(-16.5, -2), (0, -3.1), (10, -2.4), (10, 2.4), (0, 3.1), (-16.5, 2)], z + 0.1, z + 1.7)
     return h.union(cyl(0, 0, z + 0.1, z + 4.2, 7)).cut(cyl(0, 0, z + 1.2, z + 5, 4.9))
 
 
-def bolt():
-    b = wp(1.0).polygon(6, 7 / math.cos(math.pi / 6)).extrude(2.9)
-    b = b.union(cyl(0, 0, 3.9, 28.9, p.pin_d))
-    return b.union(wp(plate_z - 3.5).polygon(6, 7 / math.cos(math.pi / 6)).extrude(3.2))
+# ---- key release, on the outside of the frame ---------------------------------
+def out(d):
+    """z of a point d mm behind the front face of the outside box."""
+    return -p.wall - p.box_d + d
 
 
-PRINTED = {"base": base, "front_plate": front_plate, "hook": hook, "fork": fork,
-           "release_peg": peg, "servo_bracket": servo_bracket, "ring": ring}
-BOUGHT = {"servo": servo, "horn": horn, "bolt": bolt}
+def key_box():
+    """Screwed over the rod end. Holds the cam lock in line with the pivot."""
+    h = p.box / 2
+    b = box(-h, h, -h, h, out(0), out(p.box_d)).edges("|Z").fillet(8).faces("<Z").edges().chamfer(1.2)
+    b = b.cut(cyl(0, 0, out(4), out(p.box_d) + 1, 2 * p.box_r))
+    g = 0.3
+    hole = cyl(0, 0, out(-1), out(5), p.lock_d + g).intersect(box(-20, 20, -(p.lock_flat + g) / 2, (p.lock_flat + g) / 2, out(-1), out(5)))
+    b = b.cut(hole.rotate((0, 0, 0), (0, 0, 1), p.cam_rest))
+    for x in (-1, 1):
+        for y in (-1, 1):
+            c = h - 8.5
+            b = b.cut(cyl(x * c, y * c, out(-1), out(p.box_d) + 1, 4.6)).cut(cyl(x * c, y * c, out(-1), out(p.box_d - 8), 9.2))
+    return b
+
+
+def key_plate():
+    """Bearing for the outside end of the rod. Goes on first and centres the box."""
+    k = cyl(0, 0, out(p.box_d - 4), out(p.box_d), 2 * p.box_r - 0.6)
+    k = k.cut(cyl(0, 0, out(0), 0, p.pin_hole))
+    for a in (90, 210, 330):
+        x, y = pol(26, a)
+        z = out(p.box_d - 4)
+        k = k.cut(cyl(x, y, z - 1, z + 6, 3.8)).cut(cq.Workplane("XY", origin=(x, y, z - 0.01)).circle(3.9).workplane(offset=2.0).circle(1.9).loft())
+    return k
+
+
+def key_arm():
+    """Clamped on the rod between two nuts. The cam pushes its dog round."""
+    z0, z1 = out(28), out(36)
+    k = cyl(0, 0, z0, z1, 20).union(cyl(p.dog_r, 0, z0, z1, 11)).union(box(0, p.dog_r, -5.5, 5.5, z0, z1))
+    k = k.union(cyl(p.dog_r, 0, out(18.5), z0 + 1, p.dog_d))
+    k = k.cut(cyl(0, 0, z0 - 1, z1 + 1, p.pin_hole)).cut(hexa(z0 - 1, z0 + 3.4, 7.3))
+    return k
+
+
+def rod():
+    """M4 threaded rod with its nuts: the pivot, and the link to the outside."""
+    r = cyl(0, 0, out(28.6), 28.9, p.pin_d)
+    for z in (hook_z1 - 6.5, hook_z1 - 3.25):
+        r = r.union(hexa(z, z + 3.2, 7.0))
+    return r.union(hexa(out(28.7), out(31.3), 7.0)).union(hexa(out(36), out(39.2), 7.0))
+
+
+def cam_lock():
+    c = cyl(0, 0, out(0), out(p.lock_len), p.lock_d - 0.1)
+    c = c.intersect(box(-20, 20, -p.lock_flat / 2, p.lock_flat / 2, out(0), out(30)).rotate((0, 0, 0), (0, 0, 1), p.cam_rest))
+    c = c.union(cyl(0, 0, out(-2.5), out(0), 23)).union(cyl(0, 0, out(4), out(9), 25))
+    return c.cut(box(-4, 4, -0.7, 0.7, out(-3), out(8)).rotate((0, 0, 0), (0, 0, 1), p.cam_rest))
+
+
+def cam():
+    """Cam of the lock, drawn pointing along +x."""
+    z0, z1 = out(p.lock_len), out(p.lock_len + p.cam_t)
+    c = box(-p.cam_w / 2, p.cam_l, -p.cam_w / 2, p.cam_w / 2, z0, z1)
+    return c.union(cyl(0, 0, z1, out(26.5), 8))
+
+
+PRINTED = {"base": base, "front_plate": front_plate, "hook": hook, "fork": fork, "motor_disc": motor_disc,
+           "release_peg": peg, "servo_bracket": servo_bracket, "ring": ring,
+           "key_box": key_box, "key_plate": key_plate, "key_arm": key_arm}
+BOUGHT = {"servo": servo, "horn": horn, "rod": rod, "cam_lock": cam_lock, "cam": cam}
 HANDS = {"frame-right": -1, "frame-left": 1}     # where the frame is, seen from inside the room
 
 
 def print_pose(name, s):
     if name == "ring":                       # stands on its lower edge
         s = s.rotate((0, 0, 0), (1, 0, 0), 90)
-    if name in ("servo_bracket", "release_peg"):
+    if name in ("servo_bracket", "release_peg", "key_plate", "key_arm", "motor_disc"):
         s = s.rotate((0, 0, 0), (1, 0, 0), 180)
     b = s.val().BoundingBox()
     return s.translate((-(b.xmin + b.xmax) / 2, -(b.ymin + b.ymax) / 2, -b.zmin))
@@ -332,6 +435,8 @@ def main():
             (root / d / hand).mkdir(parents=True, exist_ok=True)
         asm = cq.Assembly(name="magnetic_hook_lock_" + hand.replace("-", "_"))
         for k, s in {**parts, **extra}.items():
+            if k == "cam":
+                s = s.rotate((0, 0, 0), (0, 0, 1), p.cam_rest)
             m = s if sx == 1 else s.mirror("YZ")
             asm.add(m, name=k)
             if k in parts:
