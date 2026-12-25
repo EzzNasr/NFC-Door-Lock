@@ -64,9 +64,16 @@ def state(shot, t):
     return c, h, max(MO["fork_locked"], h - p.fork_play), out
 
 
+def disc_at(shot, t):
+    """The motor stays put while the key turns. In normal use it moves with the fork."""
+    if shot == 0 or t < 3.8:
+        return MO["fork_locked"]
+    return max(MO["fork_locked"], state(shot, t)[2])
+
+
 def show(shot, t, cam=None):
     c, h, f, out = state(shot, t)
-    S.pose(hook=h, fork=f); S.look(*(cam or (CAM_A, CAM_B)[shot]))
+    S.pose(hook=h, fork=f, disc=disc_at(shot, t)); S.look(*(cam or (CAM_A, CAM_B)[shot]))
     K["cam"].rotation_euler = (0, -S.SX * math.radians(c), 0)
     K["key"].location = (0, out * S.MM, 0)
     for o in bpy.data.objects:

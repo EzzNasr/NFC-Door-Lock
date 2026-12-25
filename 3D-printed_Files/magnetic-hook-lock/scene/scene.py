@@ -126,7 +126,9 @@ def build():
     add_part("release_peg", lock.peg(), M["peg"], R["peg"])
     R["fork"] = empty("fork_axis", parent=root)
     add_part("fork", lock.fork(), M["fork"], R["fork"])
-    add_part("horn", lock.horn(), M["horn"], R["fork"])
+    R["disc"] = empty("motor_axis", parent=root)
+    add_part("motor_disc", lock.motor_disc(), M["horn"], R["disc"])
+    add_part("horn", lock.horn(), M["horn"], R["disc"])
     for i, (x, y) in enumerate(lock.FRAME_SCREWS):
         add_part(f"screw{i}", lock.cyl(x, y, lock.plate_z - 2.5, lock.plate_z + 0.3, 8), M["steel"], root)
     for i, (x, y) in enumerate(lock.LEGS):
@@ -185,12 +187,12 @@ def build():
     R["cam"] = bpy.data.objects.new("cam", cam); sc.collection.objects.link(R["cam"]); sc.camera = R["cam"]
 
 
-def pose(hook=0.0, fork=None, peg_out=0.0, peg_away=0.0, door=0.0, dx=0.0, dy=0.0, dz=0.0, roll=0.0, cut=0):
+def pose(hook=0.0, fork=None, peg_out=0.0, peg_away=0.0, door=0.0, dx=0.0, dy=0.0, dz=0.0, roll=0.0, cut=0, disc=None):
     """Angles in degrees and offsets in mm, in the CAD axes used by the checks."""
     fork = MO["fork_locked"] if fork is None else fork
     # a turn from CAD x towards CAD y, seen in the Blender axes
     for o in bpy.data.objects:
-        if o.name in ("front_plate", "servo_bracket", "servo", "rod", "release_peg", "fork", "horn") or "screw" in o.name:
+        if o.name in ("front_plate", "servo_bracket", "servo", "rod", "release_peg", "fork", "motor_disc", "horn") or "screw" in o.name:
             o.hide_render = bool(cut)
     for n in ("base", "hook"):
         o = bpy.data.objects[n]
@@ -204,6 +206,7 @@ def pose(hook=0.0, fork=None, peg_out=0.0, peg_away=0.0, door=0.0, dx=0.0, dy=0.
             o.modifiers["cut"].show_render = o.modifiers["cut"].show_viewport = bool(cut)
     R["hook"].rotation_euler = (0, -SX * math.radians(hook), 0)
     R["fork"].rotation_euler = (0, -SX * math.radians(fork), 0)
+    R["disc"].rotation_euler = (0, -SX * math.radians(fork if disc is None else disc), 0)
     R["peg"].location = (-SX * 0.5 * peg_away * MM, -(peg_out + 0.4 * peg_away) * MM, -peg_away * MM)
     R["hinge"].rotation_euler = (0, 0, SX * math.radians(door))
     # tilt is about the ring centre, as in the checks
