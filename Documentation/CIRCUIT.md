@@ -1,7 +1,7 @@
 # Circuit: the corrected netlist
 
 This is what the board should connect. It was read from the KiCad files with KiCad 9.0.8, then corrected.
-Breadboard version: [`WIRING.md`](WIRING.md). KiCad changes: [`PCB/CHANGES.md`](../PCB/CHANGES.md). Simulation: [`simulation/README.md`](../simulation/README.md).
+Breadboard version: [`WIRING.md`](WIRING.md). KiCad changes: [`CHANGES.md`](<../PCB/2 Corrected/CHANGES.md>). Simulation: [`simulation/README.md`](../simulation/README.md).
 
 ## Netlist
 

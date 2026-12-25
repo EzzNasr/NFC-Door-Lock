@@ -32,9 +32,9 @@ The project file already told KiCad to skip a few minor checks (such as missing 
 ## Check before ordering
 1. **Measure the DevKit** between the pin rows, centre to centre: 22.86 or 25.4 mm.
 2. The white LED (D1) is on the **back** of the board, as in revision 1. It can also be soldered on the front, same + and -.
-3. `DoorLock PCB-B_Cu.zip` in this folder is still **revision 1**. Do not order from it.
+3. The zip files in `1 Original` and `iterations` are **revision 1**. Do not order from them.
 
 The `DoorLock PCB*.jpg` pictures are KiCad 3D renders of revision 2. The ESP32, the servo and the reader are not shown:
 KiCad has no 3D model for the DevKit, and the other two connect by cable. LEDs all appear red because KiCad's model is red.
 
-Revision 1 stays in the git history. `PCB/iterations` was not changed.
+Revision 1 is kept unchanged in [`../1 Original`](<../1 Original>). `PCB/iterations` was not changed.
