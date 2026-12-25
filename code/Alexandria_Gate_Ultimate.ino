@@ -21,7 +21,7 @@
 // =============================================================================
 const char* WIFI_SSID     = "YOUR_WIFI_NAME";
 const char* WIFI_PASSWORD = "YOUR_WIFI_PASSWORD";
-const char* API_TOKEN     = "EZZ_SECURE_TOKEN";
+const char* API_TOKEN     = "YOUR_API_TOKEN";
 
 // --- Pin Assignments ---
 const int PIN_SERVO  = 26;
@@ -160,7 +160,7 @@ const char INDEX_HTML[] PROGMEM = R"rawliteral(
         }
 
         function send(action) {
-            fetch('/' + action + '?token=EZZ_SECURE_TOKEN');
+            fetch('/' + action + '?token=YOUR_API_TOKEN');
         }
     </script>
 </body>

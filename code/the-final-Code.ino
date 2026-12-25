@@ -8,11 +8,11 @@
 // =============================================================================
 //                             CONFIGURATION
 // =============================================================================
-const char* ssid = "Vodafone_VDSL_DD78";
-const char* password = "V9EWBDNRRWRTW5LM";
+const char* ssid = "YOUR_WIFI_NAME";
+const char* password = "YOUR_WIFI_PASSWORD";
 
-const char* API_TOKEN = "EZZ_SECURE_TOKEN"; 
-const char* WEB_PIN   = "1744";            
+const char* API_TOKEN = "YOUR_API_TOKEN"; 
+const char* WEB_PIN   = "0000";            
 
 // --- Pin Assignments ---
 const int PIN_SERVO  = 26;
@@ -278,7 +278,7 @@ void setup() {
 
     homeSpan.setControlPin(0); 
     homeSpan.setWifiCredentials(ssid, password);
-    homeSpan.setPairingCode("11122333"); 
+    homeSpan.setPairingCode("46637726"); 
     
     homeSpan.begin(Category::GarageDoorOpeners, "Alexandria Lock V3");
     
