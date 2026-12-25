@@ -21,6 +21,17 @@ One lithium-ion cell keeps the lock running in a power cut, and charges by itsel
 | a plain socket board (only 5 V and ground come out) | it **cannot charge or switch** a battery. Never connect a cell to it |
 | a charger board (TP4056 or similar, marked `B+ B- OUT+ OUT-`) | right for charging. It still needs the small switch-over circuit below |
 
+### A cell taken from a vape
+Usually one 3.7 V cell, but small and without its own protection. Read the marking: it should say 3.7 V and a capacity in mAh.
+- **Charge it slowly.** Most TP4056 boards charge at 1 A, which is too much for a small cell. Change the resistor on the chip's `PROG` pin so the
+  current is at most half the capacity: 4.7k gives about 0.25 A (500 mAh cell), 2.4k about 0.5 A (1000 mAh cell).
+- **Use a charger board with protection** (`OUT+` and `OUT-` beside `B+` and `B-`), because the cell has none.
+- **Run time is short:** 500 mAh gives about 1 hour with Wi-Fi on, 1000 mAh about 2 hours.
+- A small cell may not deliver the peaks of the servo and Wi-Fi. The switch-over model below does not cover such a cell.
+- Do not use it if it is dented, swollen, leaking, or below 2.5 V. Do not pull off its tabs.
+
+A new, protected 18650 cell in a holder is safer and lasts several times longer.
+
 ## Why a charger board alone is not enough
 If the lock hangs on the battery while it charges, the charger sees the lock's current and cannot tell when the cell is full.
 The three parts below fix it: with the adapter in, the lock runs from the adapter and the charger has the cell to itself.

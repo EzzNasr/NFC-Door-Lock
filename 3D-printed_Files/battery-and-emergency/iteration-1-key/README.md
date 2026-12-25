@@ -82,5 +82,5 @@ The lock's long rod is then not needed either. It has to become a short pivot th
 ## Open questions
 None of these is settled. Do not print or drill before they are.
 1. May the door get a 32 mm hole 50 mm from its edge, and how thick is the door?
-2. Does the door already have a key lock?
+2. Can the hole and cylinder of a key lock already in the door be reused, so that no new hole is needed?
 3. Is the gap between door and frame covered from outside?

@@ -12,7 +12,7 @@ SERVO = 300.0 * 2.0 * 20 / 86400        # 20 moves a day, 2 s each, 300 mA: aver
 BOOST = 0.85                            # cell to 5 V
 CELL_V = 3.6                            # average voltage of one Li-ion cell
 REAL = 0.90                             # share of the label that is used before the low-battery stop
-CELLS = (1500, 2000, 2600, 3000)        # label mAh of one cell; add yours
+CELLS = (500, 1000, 1500, 2000, 2600, 3000)        # label mAh of one cell; add yours
 
 
 def hours(mah, ma):
