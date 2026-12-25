@@ -1,7 +1,7 @@
 # Circuit: the corrected netlist
 
 This is what the board should connect. It was read from the KiCad files with KiCad 9.0.8, then corrected.
-Wiring: [`WIRING.md`](WIRING.md). KiCad changes: [`PCB/CHANGES.md`](../PCB/CHANGES.md). Simulation: [`simulation/README.md`](../simulation/README.md).
+Breadboard version: [`WIRING.md`](WIRING.md). KiCad changes: [`CHANGES.md`](<../PCB/2 Corrected/CHANGES.md>). Simulation: [`simulation/README.md`](../simulation/README.md).
 
 ## Netlist
 
@@ -22,7 +22,7 @@ Wiring: [`WIRING.md`](WIRING.md). KiCad changes: [`PCB/CHANGES.md`](../PCB/CHANG
 - Pin numbers count from the 3V3 corner: 1-19 down the signal side, 20-38 back up the other side.
 - ESP32 GND is on pins 14, 32 and 38, joined inside the DevKit. Pin 14 is on the signal side, so with the reader on
   GPIO 14/13 **every connection is on one side** (pins 1-19).
-- GPIO 21/22 needs `BREADBOARD_WIRING 0` in `config.h` (not yet tested on hardware). GPIO 14/13 needs `1`, which is tested.
+- GPIO 21/22 needs `BREADBOARD_WIRING 0` in `config.h` (not yet run on hardware). GPIO 14/13 needs `1`, which is tested.
 - Leave GPIO 12 (pin 13) and the flash pins 16-18 and 20-22 unconnected.
 
 ## Parts
@@ -46,6 +46,6 @@ which is 9 holes, or **22.86 mm**. So the real board probably does not fit the P
 1. **The switch cuts the whole external supply** (ESP32 and servo). It does not cut USB power.
 2. **D5 is fitted.** It costs about 0.3-0.4 V. If USB and the adapter are never used together, a wire link can replace it.
    In simulation, with Wi-Fi on and an ordinary cable, D5 is the difference between a possible restart and none. Use a short, thick cable.
-3. **Reader pins**: 21/22 stay on the existing PCB; a new one-sided board may prefer 14/13.
+3. **Reader pins**: 21/22 stay on the existing PCB; a one-sided board is easier with 14/13.
 4. **No I2C pull-ups added.** The tested reader works without extra ones. Add 4.7 k to 3V3 on SDA and SCL only if a reader needs them.
 5. **A larger servo (MG996R, 2.5 A) is not covered.** D5 and the tracks are chosen for an SG90.

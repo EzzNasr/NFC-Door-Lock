@@ -16,7 +16,7 @@
 - Use a PN532 with soldered header pins. Loose pins cause dropouts.
 - Set the PN532 switches to 1 ON, 2 OFF (I2C), then reconnect power.
 - Many breadboards have side rails that are split in the middle. Join both halves of the ground rail.
-- The PCB design uses GPIO 21 (SDA) and 22 (SCL) for the reader. Set `BREADBOARD_WIRING` to `0` in `config.h` for those pins.
+- The single-layer PCB uses the same pins as this breadboard. The two-layer PCB uses GPIO 21 (SDA) and 22 (SCL) for the reader: set `BREADBOARD_WIRING` to `0` in `config.h` for that one.
 
 ## Photos
 ![Breadboard during assembly](photos/breadboard_first_build.jpg)
