@@ -2,7 +2,7 @@
 
 Uses the lock in ../../magnetic-hook-lock/cad/lock.py and the same axes: x = from the hook pivot
 towards the door, y = up, z = out of the wall into the room. That lock's files are not changed;
-the parts that need a new shape are made here as variants.
+only the hook gets a new shape here.
 
     python upgrade.py         write ../iteration-1-key and ../iteration-2-battery
 """
@@ -15,10 +15,6 @@ import cadquery as cq
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "magnetic-hook-lock" / "cad"))
 import lock
 from lock import p, box, cyl, poly, pol, wp
-
-# The wide fork needs room, so two of the three servo bracket legs move outwards.
-lock.LEGS = [(-22.5, 36), (-21, -12), (34, -24)]
-
 
 @dataclass
 class U:
@@ -48,11 +44,6 @@ class U:
     plate_t: float = 10.0
     tail_w: float = 6.4          # slot for the cylinder's flat tail bar. Measure yours
     tail_t: float = 2.6
-    # wide fork: the hook can move freely between locked and raised while the fork is parked
-    play: float = 43.0           # degrees each way
-    park: float = 40.0
-    f_lock: float = -28.0
-    f_unlock: float = 120.2
     # battery tray (measure your battery and boards)
     bat_l: float = 72.0          # one protected 18650 pack with wires
     bat_w: float = 20.0
@@ -101,50 +92,6 @@ def bar_screw():
         q = cyl(x, y, lock.hook_z1 - 5, lock.hook_z1 + 5, 2.5).union(cyl(x, y, lock.hook_z1 + 5, lock.hook_z1 + 7, 5.5))
         s = q if s is None else s.union(q)
     return s
-
-
-def fork():
-    """Wide fork, drawn at angle 0. A finger on each side, free over 2 x play."""
-    z0, z1 = p.fork_z0, p.fork_z0 + p.fork_t
-    half = p.peg_d / 2
-    f = cyl(0, 0, z0, z1, 21).union(box(-18.5, 0, -4.5, 4.5, z0, z1))
-    a = u.play + 12
-    f = f.union(lock.sector(21.5, -a, a, z0, z1))
-    for s in (-1, 1):
-        fin = box(6, 33, min(s * half, s * (half + 6)), max(s * half, s * (half + 6)), z0, z1).edges("|Z and >X").fillet(1.5)
-        f = f.union(fin.rotate((0, 0, 0), (0, 0, 1), s * u.play))
-    f = f.cut(cyl(0, 0, z0 - 1, z1 + 1, 7.6))
-    f = f.cut(poly([(-17.5, -2.4), (0, -3.4), (10.4, -2.8), (10.4, 2.8), (0, 3.4), (-17.5, 2.4)], z0 - 1, z0 + 1.8))
-    for x in (-14, -10, 8):
-        f = f.cut(cyl(x, 0, z0 - 1, z1 + 1, 1.6))
-    return f
-
-
-def base():
-    return lock.base()
-
-
-def front_plate():
-    f = lock.front_plate()
-    x, y = lock.LEGS[2]                      # the leg stands beside the rib
-    return f.cut(cyl(x, y, lock.plate_z, p.rib_z + 1, 10), clean=False)
-
-
-def servo_bracket():
-    zt = p.case_top_z + p.sv_tab
-    zb = zt - 4
-    xa, xb = p.sv_short - p.sv_l, p.sv_short
-    cx = (xa + xb) / 2
-    b = box(cx - 19, cx + 19, -9.6, 9.6, zb, zt)
-    b = b.union(poly([(-27, 36), (-22.5, 40.5), (-18, 36), (-13, 9), (5, 2), (10, -8), (37, -20), (36, -28.3), (-20, -16.5), (-26, -12)], zb, zt))
-    for x, y in lock.LEGS:
-        b = b.union(cyl(x, y, lock.plate_z, zt, 9))
-    b = b.cut(box(xa - 0.3, xb + 0.3, -p.sv_w / 2 - 0.25, p.sv_w / 2 + 0.25, zb - 1, zt + 1))
-    for s in (-1, 1):
-        b = b.cut(cyl(cx + s * p.sv_holes / 2, 0, zb - 1, zt + 1, 1.7))
-    for x, y in lock.LEGS:
-        b = b.cut(cyl(x, y, lock.plate_z - 1, zt + 1, 3.4))
-    return b
 
 
 # ---- key lever on the door -----------------------------------------------------
@@ -283,19 +230,21 @@ def boards():
 
 NEW = {"lift_bar": lift_bar, "key_plate": key_plate, "key_hub": key_hub, "key_lever": key_lever, "key_cap": key_cap}
 BATTERY = {"battery_tray": battery_tray, "battery_strap": battery_strap}
-CHANGED = {"base": base, "front_plate": front_plate, "hook": hook, "fork": fork, "servo_bracket": servo_bracket}
-SAME = {"release_peg": lock.peg, "ring": lock.ring}
-PIVOT_TURNS = not hasattr(lock, "bolt")      # newer lock: a rod that turns with the hook
-BOUGHT = {"servo": lock.servo, "horn": lock.horn, "bolt": lock.rod if PIVOT_TURNS else lock.bolt, "bar_screws": bar_screw, "cylinder": cylinder,
-          "tail_bar": tail_bar}
+def pivot():
+    """The room side of the lock's pivot rod. How it ends behind the base is up to the lock's own design."""
+    return lock.rod().intersect(box(-20, 20, -20, 20, 0, 60))
+
+
+CHANGED = {"hook": hook}
+SAME = {"base": lock.base, "front_plate": lock.front_plate, "fork": lock.fork, "motor_disc": lock.motor_disc,
+        "servo_bracket": lock.servo_bracket, "release_peg": lock.peg, "ring": lock.ring}
+BOUGHT = {"servo": lock.servo, "horn": lock.horn, "pivot": pivot, "bar_screws": bar_screw, "cylinder": cylinder, "tail_bar": tail_bar}
 IN_TRAY = {"battery": battery, "boards": boards}
 TRAY_AT = (-190.0, 20.0, 0.0)               # in the assembly, beside the lock
-MOVES = {"fork": u.park, "horn": u.park, "key_hub": u.home, "key_lever": u.home, "tail_bar": u.home, "key_cap": u.home}
+MOVES = {"key_hub": u.home, "key_lever": u.home, "tail_bar": u.home, "key_cap": u.home}
 
 
 def placed(name, s):
-    if name in ("fork", "horn"):
-        return s.rotate((0, 0, 0), (0, 0, 1), MOVES[name])
     if name in MOVES:
         return turn(s, MOVES[name])
     if name in BATTERY or name in IN_TRAY:
@@ -306,7 +255,9 @@ def placed(name, s):
 def print_pose(name, s):
     if name == "ring" or name == "lift_bar":
         s = s.rotate((0, 0, 0), (1, 0, 0), 90)
-    if name in ("servo_bracket", "release_peg", "key_plate", "key_lever"):
+    if name in SAME and name != "ring":
+        return lock.print_pose(name, s)
+    if name in ("key_plate", "key_lever"):
         s = s.rotate((0, 0, 0), (1, 0, 0), 180)
     b = s.val().BoundingBox()
     return s.translate((-(b.xmin + b.xmax) / 2, -(b.ymin + b.ymax) / 2, -b.zmin))
