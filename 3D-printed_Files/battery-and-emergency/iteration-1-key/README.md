@@ -4,7 +4,7 @@ A normal key opens the hook lock from outside. No power, servo or ESP32 needed.
 
 ![The key lever lifting the hook](media/labelled.jpg)
 
-**[Watch the video](media/key.mp4)**
+The video is still being made.
 
 > **Status:** designed and calculated. Not printed or tested.
 
@@ -15,43 +15,27 @@ A normal key opens the hook lock from outside. No power, servo or ESP32 needed.
 
 To get out, lift the bar on the hook by hand. There is no peg to pull first.
 
-## Why the fork looks different
-It is still a fork with two fingers. It is wider, and the space around the shaft is filled in for strength, so it can look like a gear. It has **no teeth**.
+## Why the key does not fight the servo
+A small geared servo resists being turned. In the [lock](../../magnetic-hook-lock/README.md) the servo is not fixed to the green fork:
+three pairs of magnets join them. In normal use the fork follows the servo. When the key or a hand lifts the hook, the magnets slide apart and the
+**servo stays still**. They line up again the next time the servo passes.
 
-| | First fork | This fork |
+It works wherever the servo has stopped, also if the power dies in the middle of a move, and needs no firmware change.
+
+| Magnet link, needed 0.055 N m to lift the hook with its bar | Grip | Against the need |
 |---|---|---|
-| Free play around the red peg | 12 degrees each way | 43 degrees each way |
-| After a move the servo | stays against the end | goes back to the middle and **parks** |
-| Lifting the hook by key or hand | pushes the servo | **does not touch the servo** |
+| Gap 0.8 mm as designed | 0.096 N m | 1.7 times |
+| Gap 0.8 mm, magnets 10 % weak | 0.078 N m | 1.4 times |
+| Gap 1.1 mm, magnets 10 % weak | 0.066 N m | 1.2 times |
+| Gap 1.3 mm, magnets 10 % weak | 0.059 N m | 1.07 times, **too close** |
 
-A small geared servo resists being turned. With the first fork, the key would have to fight it. With this one the peg moves
-inside the wide gap: the hook can travel from 0 to 80 degrees while the fork stands still.
+So the gap matters: glue the magnets flush and aim for 0.8 mm. The link slips at 0.118 N m at most, well below the servo's 0.177 N m stall torque.
 
-The other changes follow from that:
+The magnets that snap the hook at both ends are unchanged.
 
-| Part | Change |
-|---|---|
-| `servo_bracket` | two legs moved, because the wider fork swings through where they stood |
-| `base`, `front_plate` | screw holes moved to match the legs |
-| `hook` | the knob is replaced by a bar for the lever |
-
-**The magnets are still there.** All six (6 x 3 mm) are in the same places, and still snap the hook at both ends:
-0.74 N holds it locked, 1.15 N holds it raised.
-
-## The one weak moment
-The move takes about a second. If the power dies in that second, the fork can stop in the way, anywhere from -28 to 32 degrees.
-The key then has to push the stiff servo, and **should not be forced**: it could break the servo's gears.
-The battery of [iteration 2](../iteration-2-battery/README.md) fixes this, because the move can finish.
-
-If the servo sticks for another reason in that position, the key is blocked in the same way.
-
-## Firmware change needed
-Not written yet. The servo needs three positions: move to locked or unlocked, wait, go to park, then switch the signal off.
-
-| Angle of the fork in the model | locked -28 | park 40 | unlocked 120 |
-|---|---|---|---|
-
-That is 148 of the servo's nominal 180 degrees. Check that yours can reach it before printing.
+## Two habits
+- **Keep the key turned until the door is open.** If the servo stopped about halfway, its magnets can pull the hook down again when the key is turned back.
+- **After using the key, unlock and lock once with a card.** The lock cannot tell that the key was used, so it may think it is locked while the hook is up.
 
 ## Checked figures
 From [`cad/checks.py`](../cad/checks.py) on the real part shapes. All results: [`checks/results.json`](../checks/results.json).
@@ -59,18 +43,18 @@ From [`cad/checks.py`](../cad/checks.py) on the real part shapes. All results: [
 | Check | Result |
 |---|---|
 | Servo moves the hook, fork anywhere it can be | no parts touch |
-| Fork parked (error up to 2.5 degrees), hook from locked to raised | never touches the fork |
-| Key turned through its whole range | no parts touch, except the pin on its bar |
-| Same with the door off by 3 mm sideways, 4 mm up or down, 2 mm back or 5 mm forward | works in all 8 corners |
+| Key turned through its whole range, servo holding still | no parts touch, except the pin on its bar |
+| Same with the door off by 3 mm sideways, 4 mm up or down, 2 mm back or 5 mm forward | works in all 8 corners. The hook goes at least 3 degrees higher than the door needs |
+| Lever bending while the magnets slip | costs 0.8 of those 3 degrees |
 | Lock still closes with the ring off by 10, 10 and 8 mm | all 8 corners |
 | Servo torque needed / usable | 0.055 / 0.088 N m (margin 1.6) |
-| Key torque needed | 0.06 N m, very light |
+| Key torque with the servo holding still | up to 0.36 N m, an ordinary key turn |
 
-Magnets, friction and servo strength are assumed as in the first lock. The key's own friction is not included.
+Magnets, friction and servo strength are assumed as in the lock. The key's own friction is not included.
 
 ## Security
 - It is as strong as the cylinder and the door. Buy a real pin cylinder, not a small cabinet lock. Its fixing screws must be on the inside only.
-- Only a light magnet holds the parked hook down. The gap between door and frame must be covered from outside by the door stop, or by a cover strip.
+- Only light magnets hold the hook down. The gap between door and frame must be covered from outside by the door stop, or by a cover strip.
 - Keep the spare key away from the door. The key only opens: without power, the hook cannot be locked from outside.
 
 ## Parts
@@ -78,11 +62,11 @@ Pick the folder by where the frame is when you look at the closed door from insi
 
 | Printed | |
 |---|---|
-| `base`, `front_plate`, `hook`, `fork`, `servo_bracket` | changed: use these, not the first version |
-| `release_peg`, `ring` | same as the first version |
+| `hook` | changed: a bar takes the place of the knob. Use this one |
+| `base`, `front_plate`, `fork`, `motor_disc`, `servo_bracket`, `release_peg`, `ring` | the lock's own parts, not changed |
 | `lift_bar`, `key_plate`, `key_hub`, `key_lever`, `key_cap` | new |
 
-| Bought, besides the first lock's list | Note |
+| Bought, besides the lock's list | Note |
 |---|---|
 | Rim cylinder with a flat tail bar, back plate and long screws, for a 40 mm door | the key must come out in **one position only**. Measure the tail bar and set `tail_w`, `tail_t`. No local price found |
 | M3 x 10 screw, 2; M3 x 12 screw, 1 | lift bar, lever |
@@ -90,12 +74,12 @@ Pick the folder by where the frame is when you look at the closed door from insi
 
 PETG. `key_lever`, `key_hub`, `lift_bar`: 100 % infill. Mark the cylinder hole **after** the lock is fitted.
 
-## The other key design
-The branch `3d-lock-mechanism` has a key that goes through the **frame** and turns the hook's pivot. It needs no hole in the door,
-but its key also turns the servo. For a stiff servo, this version suits better.
+The lock's own `key_box`, `key_plate` and `key_arm` belong to its key through the frame. They are **not used**: the frame cannot be drilled for it.
+The lock's long rod is then not needed either. It has to become a short pivot that ends inside the base, which is not designed yet.
 
-## Before printing
-1. How thick is the door, and may it get a 32 mm hole 50 mm from its edge?
-2. Does the door already have a key lock?
-3. Is the gap between door and frame covered from outside?
-4. Can the servo turn 150 degrees?
+## Open questions
+None of these is settled. Do not print or drill before they are.
+1. May the door get a 32 mm hole 50 mm from its edge, and how thick is the door?
+2. **May small screws go into the frame?** The lock's base is held by four 4 x 60 mm wood screws. If not, it needs another mounting.
+3. Does the door already have a key lock?
+4. Is the gap between door and frame covered from outside?

@@ -1,11 +1,11 @@
 # Iteration 2: battery backup
 
 One lithium-ion cell keeps the lock running in a power cut, and charges by itself while the adapter is in.
-**The lock itself does not change:** use the original parts, fork and magnets from [magnetic-hook-lock](../../magnetic-hook-lock/README.md).
+**The lock itself does not change:** use the parts from [magnetic-hook-lock](../../magnetic-hook-lock/README.md).
 
 ![The battery tray beside the lock](media/labelled.jpg)
 
-**[Watch the video](media/battery.mp4)**
+**[Watch the video](media/battery.mp4)** (19 s). It shows the fork as one piece, before the lock got its magnet link. The battery works the same way.
 
 > **Status:** designed and calculated. Not wired or tested.
 
@@ -62,7 +62,7 @@ From [`power/switchover.py`](../power/switchover.py), a time-step model, **not a
 | 3.7 V | keeps running | keeps running | keeps running, at the booster's limit |
 | 3.4 V | keeps running | keeps running | **may restart** |
 
-So treat 3.5 V as empty. A stronger booster gives more margin. When Wi-Fi sends while the servo is blocked, the current can be higher still.
+So treat 3.5 V as empty. The lock's magnet link makes the last column rare, because it slips before the servo stalls. A stronger booster gives more margin. When Wi-Fi sends while the servo is blocked, the current can be higher still.
 
 ## Run time
 From [`power/runtime.py`](../power/runtime.py). **The loads are assumed.** Measure the real current with a USB meter.
@@ -85,7 +85,7 @@ Suggested behaviour: beep twice when the adapter is lost, turn Wi-Fi off after a
 **Never open by itself.**
 
 ## When the battery is empty
-From inside, as with the first lock: pull the red peg out, then lift the hook. That never needs power.
+From inside: pull the red peg out, then lift the hook. That never needs power.
 From **outside there is no way in** until power returns. That is what [iteration 1](../iteration-1-key/README.md) is for.
 
 ## Safety
