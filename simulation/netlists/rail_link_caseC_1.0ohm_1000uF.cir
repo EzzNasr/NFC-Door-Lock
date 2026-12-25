@@ -1,0 +1,24 @@
+* rail_link_caseC_1.0ohm_1000uF
+* diode models: common published values, typical parts
+.model D1N5819 D(IS=31.7u RS=0.051 N=1.373 CJO=110p M=0.35 VJ=0.35 BV=40 IBV=1m TT=5n)
+.model D1N4148 D(IS=2.52n RS=0.568 N=1.752 CJO=4p M=0.4 TT=20n BV=100 IBV=100u)
+.model D1N4007 D(IS=7.03n RS=0.0342 N=1.808 CJO=10p M=0.333 VJ=0.7 BV=1000 IBV=5u TT=10u)
+* supply: link. Load case C
+Vsrc src 0 5
+Rcable src a 1.0
+Lcable a b 1u
+Rlink b rail 0.01   ; D5 replaced by a wire
+Cdevkit rail 0 10u
+C1 rail c1 1000u IC=4.6
+Resr c1 0 0.1
+* ESP32, PN532, power LED; Wi-Fi bursts of 1 ms every 10 ms
+Iesp rail 0 DC 256m PULSE(256m 586m 5m 10u 10u 1m 10m)
+* servo stalls at 20 ms for 60 ms
+Iservo rail 0 PULSE(10m 600m 20m 50u 50u 60m 1)
+Istart rail 0 PULSE(0 600m 20m 20u 20u 300u 5m)
+* AMS1117-3.3 on the DevKit: follows the input minus 1.1 V, never above 3.3 V
+B33 v33 0 V=min(3.3, max(0, V(rail)-1.1))
+R33 v33 0 1meg
+.options reltol=1e-4
+.tran 10u 100m 0 10u
+.end

@@ -1,0 +1,14 @@
+* led_red_500ohm
+* diode models: common published values, typical parts
+.model D1N5819 D(IS=31.7u RS=0.051 N=1.373 CJO=110p M=0.35 VJ=0.35 BV=40 IBV=1m TT=5n)
+.model D1N4148 D(IS=2.52n RS=0.568 N=1.752 CJO=4p M=0.4 TT=20n BV=100 IBV=100u)
+.model D1N4007 D(IS=7.03n RS=0.0342 N=1.808 CJO=10p M=0.333 VJ=0.7 BV=1000 IBV=5u TT=10u)
+* red LED: 2.0 V at 20 mA, 1.9 V at 1 mA (typical)
+.model LEDX D(IS=3.062e-27 N=1.354 RS=5.0)
+Vs s 0 4.6
+Rout s a 0.001
+R1 a k 500
+D1 k 0 LEDX
+.options reltol=1e-4
+.tran 1u 10u
+.end
