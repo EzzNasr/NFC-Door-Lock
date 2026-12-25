@@ -1,0 +1,162 @@
+** Drc report for DoorLock PCB.kicad_pcb **
+** Created on 2026-12-25T03:30:05+0000 **
+** Report includes: Errors, Warnings, Exclusions **
+
+** Found 31 DRC violations **
+[mirrored_text_on_front_layer]: Mirrored text on front layer
+    Local override; warning
+    @(169.5000 mm, 113.8450 mm): PCB text '+' on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(136.0262 mm, 109.4335 mm): Segment of U2 on F.Silkscreen
+    @(136.6612 mm, 108.7985 mm): Footprint text of U2 (USB)
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(176.7500 mm, 126.7500 mm): Reference field of H3
+    @(174.2000 mm, 120.3450 mm): Circle of BZ1 on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(116.2500 mm, 59.0000 mm): PCB text '+  -
+' on F.Silkscreen
+    @(113.2700 mm, 57.2500 mm): Arc of D2 on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(105.2500 mm, 126.8500 mm): Reference field of H4
+    @(104.9277 mm, 126.3060 mm): Segment of C1 on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(105.2500 mm, 126.8500 mm): Reference field of H4
+    @(104.9677 mm, 126.3280 mm): Segment of C1 on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(105.2500 mm, 126.8500 mm): Reference field of H4
+    @(105.0077 mm, 126.3490 mm): Segment of C1 on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(105.2500 mm, 126.8500 mm): Reference field of H4
+    @(105.0477 mm, 126.3690 mm): Segment of C1 on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(105.2500 mm, 126.8500 mm): Reference field of H4
+    @(105.0877 mm, 126.3890 mm): Segment of C1 on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(105.2500 mm, 126.8500 mm): Reference field of H4
+    @(105.1277 mm, 126.4090 mm): Segment of C1 on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(105.2500 mm, 126.8500 mm): Reference field of H4
+    @(105.1677 mm, 126.4280 mm): Segment of C1 on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(105.2500 mm, 126.8500 mm): Reference field of H4
+    @(107.3677 mm, 121.8450 mm): Circle of C1 on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(105.2500 mm, 126.8500 mm): Reference field of H4
+    @(105.8477 mm, 126.6940 mm): Segment of C1 on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(105.2500 mm, 126.8500 mm): Reference field of H4
+    @(105.8877 mm, 126.7060 mm): Segment of C1 on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(105.2500 mm, 126.8500 mm): Reference field of H4
+    @(105.9277 mm, 126.7180 mm): Segment of C1 on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(105.2500 mm, 126.8500 mm): Reference field of H4
+    @(105.9677 mm, 126.7300 mm): Segment of C1 on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(105.2500 mm, 126.8500 mm): Reference field of H4
+    @(106.0077 mm, 126.7410 mm): Segment of C1 on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(106.0477 mm, 126.7520 mm): Segment of C1 on F.Silkscreen
+    @(105.2500 mm, 126.8500 mm): Reference field of H4
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(105.2500 mm, 126.8500 mm): Reference field of H4
+    @(106.0877 mm, 126.7620 mm): Segment of C1 on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(105.2500 mm, 126.8500 mm): Reference field of H4
+    @(105.6877 mm, 126.6420 mm): Segment of C1 on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(105.2500 mm, 126.8500 mm): Reference field of H4
+    @(105.7277 mm, 126.6550 mm): Segment of C1 on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(105.7677 mm, 126.6690 mm): Segment of C1 on F.Silkscreen
+    @(105.2500 mm, 126.8500 mm): Reference field of H4
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(105.2500 mm, 126.8500 mm): Reference field of H4
+    @(105.4877 mm, 126.5670 mm): Segment of C1 on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(105.2500 mm, 126.8500 mm): Reference field of H4
+    @(105.5277 mm, 126.5830 mm): Segment of C1 on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(105.2500 mm, 126.8500 mm): Reference field of H4
+    @(105.5677 mm, 126.5980 mm): Segment of C1 on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(105.2500 mm, 126.8500 mm): Reference field of H4
+    @(105.6077 mm, 126.6130 mm): Segment of C1 on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(105.2500 mm, 126.8500 mm): Reference field of H4
+    @(105.6477 mm, 126.6270 mm): Segment of C1 on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(105.2500 mm, 126.8500 mm): Reference field of H4
+    @(105.8077 mm, 126.6820 mm): Segment of C1 on F.Silkscreen
+[silk_over_copper]: Silkscreen clipped by solder mask
+    Local override; warning
+    @(160.5000 mm, 134.0000 mm): PCB text '+' on B.Silkscreen
+[lib_footprint_issues]: The current configuration does not include the footprint library 'PCB design'.
+    Local override; warning
+    @(138.5662 mm, 85.3035 mm): Footprint U2
+[track_dangling]: Track has unconnected end
+    Local override; warning
+    @(151.5950 mm, 38.6550 mm): Track [Net-(BZ1--)] on B.Cu, length 0.2192 mm
+
+** Found 1 unconnected pads **
+[unconnected_items]: Missing connection between items
+    Local override; error
+    @(174.9600 mm, 74.3450 mm): Track [Net-(D4-K)] on F.Cu, length 48.6950 mm
+    @(160.4470 mm, 133.5000 mm): Track [Net-(D4-K)] on F.Cu, length 16.3398 mm
+
+** Found 9 Footprint errors **
+[net_conflict]: Pad net (Net-(D4-K)) doesn't match net given by schematic (Net-(J1-Pin_1)).
+    Local override; warning
+    @(174.9600 mm, 74.3450 mm): PTH pad 1 [Net-(D4-K)] of J1
+[missing_footprint]: Missing footprint J4 (NFC MODULE)
+    Local override; warning
+[net_conflict]: Pad net (Net-(D4-K)) doesn't match net given by schematic (Net-(J1-Pin_1)).
+    Local override; warning
+    @(164.2500 mm, 133.7500 mm): PTH pad 1 [Net-(D4-K)] of Switch-1
+[net_conflict]: Pad net (Net-(D4-K)) doesn't match net given by schematic (Net-(J1-Pin_1)).
+    Local override; warning
+    @(125.8662 mm, 108.1635 mm): PTH pad 19 [Net-(D4-K)] of U2
+[extra_footprint]: Extra footprint
+    Local override; warning
+    @(176.7500 mm, 130.9000 mm): Footprint H3
+[extra_footprint]: Extra footprint
+    Local override; warning
+    @(106.7500 mm, 43.5000 mm): Footprint H2
+[extra_footprint]: Extra footprint
+    Local override; warning
+    @(105.2500 mm, 131.0000 mm): Footprint H4
+[extra_footprint]: Extra footprint
+    Local override; warning
+    @(104.7500 mm, 80.4400 mm): Footprint J
+[extra_footprint]: Extra footprint
+    Local override; warning
+    @(172.2500 mm, 43.2500 mm): Footprint H1
+
+** End of Report **
