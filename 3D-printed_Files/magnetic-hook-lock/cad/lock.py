@@ -54,10 +54,18 @@ class P:
     peg_r: float = 28.0
     peg_d: float = 8.0
     fork_play: float = 12.0      # degrees each way
-    fork_z0: float = 32.0
+    fork_z0: float = 31.0
     fork_t: float = 4.0
+    # magnet link between motor and fork: 3 pairs of the same discs
+    link_r: float = 14.5
+    link_angles: tuple = (55.0, 140.0, -100.0)   # uneven, so all three meet in one position only
+    link_face: float = 0.6       # fork to motor disc
+    link_gap: float = 0.8        # magnet to magnet
+    link_rim: float = 18.5
+    spigot_d: float = 10.0
+    disc_t: float = 4.0
     # servo (SG90 type)
-    case_top_z: float = 40.4
+    case_top_z: float = 46.2
     sv_l: float = 22.7
     sv_w: float = 12.2
     sv_h: float = 22.7
@@ -96,6 +104,8 @@ z_mid = p.hook_z0 + p.hook_t / 2
 base_z = p.hook_z0 - p.gap            # floor of the base
 wall_z = hook_z1 + p.gap              # top of the base walls
 plate_z = wall_z + p.plate_t
+disc_z = p.fork_z0 + p.fork_t + p.link_face
+horn_z = disc_z + p.disc_t - 1.8
 
 
 def wp(z=0):
@@ -226,19 +236,36 @@ def hook():
     return h
 
 
+def link_pockets(z0, z1):
+    c = None
+    for a in p.link_angles:
+        q = cyl(*pol(p.link_r, a), z0, z1, p.mag_d + p.mag_fit)
+        c = q if c is None else c.union(q)
+    return c
+
+
 def fork():
+    """Turns freely on the motor disc. Only magnets carry it round."""
     z0, z1 = p.fork_z0, p.fork_z0 + p.fork_t
     half = p.peg_r * math.sin(math.radians(p.fork_play)) + p.peg_d / 2
-    f = cyl(20, 0, z0, z1, 33).union(cyl(0, 0, z0, z1, 21)).union(box(-18.5, 0, -4.5, 4.5, z0, z1))
-    f = f.union(box(0, 14, -10.5, 10.5, z0, z1))
+    f = cyl(20, 0, z0, z1, 33).union(cyl(0, 0, z0, z1, 2 * p.link_rim))
     jaw = box(20, 50, -half, half, z0 - 1, z1 + 1).union(cyl(20, 0, z0 - 1, z1 + 1, 2 * half - 1.2))
     f = f.cut(jaw).intersect(cyl(0, 0, z0, z1, 72))
-    # two-arm servo horn, from the wall side, with loose fit
-    f = f.cut(cyl(0, 0, z0 - 1, z1 + 1, 7.6))
-    f = f.cut(poly([(-17.5, -2.4), (0, -3.4), (10.4, -2.8), (10.4, 2.8), (0, 3.4), (-17.5, 2.4)], z0 - 1, z0 + 1.8))
+    f = f.cut(cyl(0, 0, z0 - 1, z1 + 1, p.spigot_d + 0.4))
+    return f.cut(link_pockets(z1 - p.mag_t - 0.1, z1 + 1))
+
+
+def motor_disc():
+    """Fixed to the servo horn. Its magnets face the ones in the fork."""
+    z0, z1, zh = disc_z, disc_z + p.disc_t, horn_z
+    d = cyl(0, 0, z0, z1, 2 * p.link_rim)
+    d = d.union(cyl(0, 0, z0 - p.link_face, z0 + 1, p.spigot_d + 3.2))          # shoulder the fork runs on
+    d = d.union(cyl(0, 0, p.fork_z0 + 0.4, z0 + 1, p.spigot_d))
+    d = d.cut(cyl(0, 0, p.fork_z0 - 1, z1 + 1, 5.2)).cut(cyl(0, 0, zh, z1 + 1, 7.6))
+    d = d.cut(poly([(-17.0, -2.4), (0, -3.4), (10.4, -2.8), (10.4, 2.8), (0, 3.4), (-17.0, 2.4)], zh, z1 + 1))
     for x in (-14, -10, 8):
-        f = f.cut(cyl(x, 0, z0 - 1, z1 + 1, 1.6))
-    return f
+        d = d.cut(cyl(x, 0, z0 - 1, z1 + 1, 1.6))
+    return d.cut(link_pockets(z0 - 1, z0 + p.mag_t + 0.1))
 
 
 def peg():
@@ -312,7 +339,7 @@ def servo():
 
 
 def horn():
-    z = p.fork_z0
+    z = horn_z
     h = poly([(-16.5, -2), (0, -3.1), (10, -2.4), (10, 2.4), (0, 3.1), (-16.5, 2)], z + 0.1, z + 1.7)
     return h.union(cyl(0, 0, z + 0.1, z + 4.2, 7)).cut(cyl(0, 0, z + 1.2, z + 5, 4.9))
 
@@ -380,7 +407,7 @@ def cam():
     return c.union(cyl(0, 0, z1, out(26.5), 8))
 
 
-PRINTED = {"base": base, "front_plate": front_plate, "hook": hook, "fork": fork,
+PRINTED = {"base": base, "front_plate": front_plate, "hook": hook, "fork": fork, "motor_disc": motor_disc,
            "release_peg": peg, "servo_bracket": servo_bracket, "ring": ring,
            "key_box": key_box, "key_plate": key_plate, "key_arm": key_arm}
 BOUGHT = {"servo": servo, "horn": horn, "rod": rod, "cam_lock": cam_lock, "cam": cam}
@@ -390,7 +417,7 @@ HANDS = {"frame-right": -1, "frame-left": 1}     # where the frame is, seen from
 def print_pose(name, s):
     if name == "ring":                       # stands on its lower edge
         s = s.rotate((0, 0, 0), (1, 0, 0), 90)
-    if name in ("servo_bracket", "release_peg", "key_plate", "key_arm"):
+    if name in ("servo_bracket", "release_peg", "key_plate", "key_arm", "motor_disc"):
         s = s.rotate((0, 0, 0), (1, 0, 0), 180)
     b = s.val().BoundingBox()
     return s.translate((-(b.xmin + b.xmax) / 2, -(b.ymin + b.ymax) / 2, -b.zmin))
