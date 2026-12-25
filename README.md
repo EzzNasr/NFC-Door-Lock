@@ -12,7 +12,7 @@ moves a 3D-printed sliding lock with a servo. LEDs and a buzzer show the result.
 - Optional web page (port 8080), iOS Shortcuts and Apple Home support over Wi-Fi.
 
 **Status:** card reading, servo, LEDs and buzzer were tested on the breadboard. Wi-Fi features and reading real bank cards are
-in the firmware but have not been tested on the hardware. The PCB design has known faults, listed in the report, and needs correcting before use.
+in the firmware but have not been tested on the hardware. The original PCB has known faults, listed in the report; order the simplified (Egypt) version in [`PCB`](PCB) instead.
 
 ## Get started
 1. Wire the parts: [wiring guide](Documentation/WIRING.md)
@@ -25,7 +25,7 @@ in the firmware but have not been tested on the hardware. The PCB design has kno
 | [`code/NFC_Door_Lock`](code/NFC_Door_Lock) | Current firmware |
 | [`Documentation`](Documentation) | [Project report](Documentation/Project_Report.pdf), wiring guide, photos |
 | [`3D-printed_Files`](3D-printed_Files) | Sliding lock and servo bracket |
-| [`PCB`](PCB) | KiCad design and earlier versions |
+| [`PCB`](PCB) | KiCad designs: original, corrected and simplified (Egypt) |
 | [`DataSheets`](DataSheets) | ESP32 documents |
 
 The other files in `code` are earlier versions kept for reference.
