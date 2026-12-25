@@ -239,7 +239,7 @@ OUT = ((-0.98, 1.72, 1.62), (0.02, 0.16, 1.17), 30)
 WIDE = ((-1.55, 2.95, 1.75), (0.05, 0.30, 1.02), 30)
 IN = ((0.44, -0.84, 1.44), (-0.07, -0.09, 1.10), 40)
 TAP, GREEN = 0.9, 1.25
-DOORWAY = V((-.12, .52, 0))
+DOORWAY = V((-.30, .54, 0))
 
 
 def handle_out(door):
@@ -252,12 +252,13 @@ def handle_out(door):
 def enter(t, item):
     """After the lock has opened: hand to the handle, push, walk through."""
     u, g = smooth(0, .7, t), smooth(.8, 2.0, t)
-    at = mix(STAND, DOORWAY, u) + V((-.14, -.50, 0)) * smooth(1.0, 2.0, t)
+    at = mix(STAND, DOORWAY, u) + V((-.12, -.50, 0)) * smooth(1.0, 2.0, t)
     door = 52 * g
     h = handle_out(door) + V((.0, .055, .012))
     k = smooth(.35, .8, t)
     rest = at + V((-.24, -.18, .98))
-    d = dict(at=at, face=180, step=(.02 + 1.0 * t) if .02 < t < 2.05 else 0, lean=.05 * g,
+    left = at + V((.225, -.03 - .05 * math.sin(3 * t), .90))       # kept close, clear of the frame
+    d = dict(at=at, face=180, Lh=(left, V((0, -.2, -1)), V((-1, 0, 0))), step=(.02 + 1.0 * t) if .02 < t < 2.05 else 0, lean=.05 * g,
              R=(mix(rest, h + V((0, .085, 0)), k), V((0, -1, -.1)), V((0, -.15, -1))), look_at=h)
     return d, dict(S.UP, door=door), "green"
 
@@ -296,8 +297,8 @@ PRESS = 1.5
 
 def wifi(t):
     """Phone in the right hand, the left finger presses the button on the web page."""
-    if t > 2.9:
-        return (*enter(t - 2.9, None), OUT)
+    if t > 3.0:
+        return (*enter(t - 3.0, None), OUT)
     k = smooth(0, .6, t)
     c = STAND + V((-.03, -.33, 1.20))
     fd, pd = V((.12, -.42, .9)).normalized(), V((0, .9, .42)).normalized()
@@ -339,7 +340,7 @@ OK_, NOT = "Tested on the breadboard", "In the firmware, not yet tested on the h
 PAY = "Would use the bank card reading. Not tested, it may not work"
 STEPS = [("Walk up to the door", "", intro, 2.9, None),
          ("1  NFC card", OK_, nfc, 4.3, GREEN), ("2  Apple Pay on a phone", PAY, apple, 4.3, GREEN), ("3  Visa card", NOT, visa, 4.3, GREEN),
-         ("4  Wi-Fi: the lock's web page", NOT, wifi, 5.2, PRESS + .1),
+         ("4  Wi-Fi: the lock's web page", NOT, wifi, 5.3, PRESS + .1),
          ("5  By hand, from inside: pull the red peg, lift the hook", "Works without power. Not yet printed or tested", manual, 6.1, None)]
 
 
@@ -393,8 +394,20 @@ def film(src, lock_src, path):
     ft = lambda n: ImageFont.truetype("DejaVuSans-Bold.ttf", n)
     tl = timeline(); un = unique(tl)
     ltl = S.timeline(); lun = S.unique(ltl)
-    first = next(i for i, a in enumerate(ltl) if a[0] == 1); n_un = sum(a[0] == 1 for a in ltl)
-    lbase = Image.open(Path(lock_src) / f"u{lun[first]:04d}.png").convert("RGBA")
+    shots = {n: [i for i, a in enumerate(ltl) if a[0] == n] for n in (1, 6)}
+
+    def lock_view(n, t):
+        """Close-up of the lock from the first film, shot n at time t."""
+        ix = shots[n]; pic = lambda i: Image.open(Path(lock_src) / f"u{lun[i]:04d}.png").convert("RGBA")
+        q = Image.alpha_composite(pic(ix[0]), pic(ix[min(max(round(t * FPS), 0), len(ix) - 1)]))
+        return q.convert("RGB").crop((400, 0, 1400, 900)).resize((500, 450), Image.LANCZOS)
+
+    def by_hand(t):
+        """Time in the release shot that matches the hand in manual()."""
+        p = ((0, 0), (.9, .8), (1.5, 1.8), (2.1, 2.7), (2.9, 2.7), (3.9, 4.1), (9, 9.2))
+        k = next(k for k in range(1, len(p)) if t <= p[k][0]); (a, x), (b, y) = p[k - 1], p[k]
+        return x + (y - x) * (t - a) / (b - a)
+
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1920x1080", "-r", str(FPS),
                            "-i", "-", "-c:v", "libx264", "-preset", "slow", "-crf", "21", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
                            "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:v", "+bitexact", str(path)], stdin=subprocess.PIPE)
@@ -405,19 +418,17 @@ def film(src, lock_src, path):
             im = im.resize((1920, 1080), Image.LANCZOS)
         d = ImageDraw.Draw(im, "RGBA")
         wd = max(d.textlength(cap, font=ft(42)), d.textlength(note, font=ft(26)))
-        d.rounded_rectangle((48, 44, 48 + wd + 64, 176 if note else 124), 16, fill=(18, 22, 30, 222))
-        d.text((80, 84), cap, font=ft(42), fill="white", anchor="lm")
+        d.rounded_rectangle((48, 904, 48 + wd + 64, 1036 if note else 984), 16, fill=(18, 22, 30, 222))
+        d.text((80, 944), cap, font=ft(42), fill="white", anchor="lm")
         if note:
-            d.text((80, 142), note, font=ft(26), fill=(120, 225, 150) if note == OK_ else (255, 205, 110), anchor="lm")
-        if green:
-            j = first + min(max(round((1.2 + a[1] - green) * FPS), 0), n_un - 1)
-            q = Image.open(Path(lock_src) / f"u{lun[j]:04d}.png").convert("RGBA")
-            q = Image.alpha_composite(lbase, q).convert("RGB").crop((400, 0, 1400, 900)).resize((500, 450), Image.LANCZOS)
-            im.paste(q, (1372, 582)); d.rectangle((1369, 579, 1874, 1034), outline=(18, 22, 30), width=5)
-            d.rectangle((1372, 582, 1520, 622), fill=(18, 22, 30)); d.text((1446, 602), "Inside", font=ft(24), fill="white", anchor="mm")
+            d.text((80, 1002), note, font=ft(26), fill=(120, 225, 150) if note == OK_ else (255, 205, 110), anchor="lm")
+        if green or a[0] == 5 and a[1] < 4.7:
+            im.paste(lock_view(1, 1.2 + a[1] - green) if green else lock_view(6, by_hand(a[1])), (1372, 582))
+            d.rectangle((1369, 579, 1874, 1034), outline=(18, 22, 30), width=5); tag = "Inside" if green else "Close-up"
+            d.rectangle((1372, 582, 1532, 622), fill=(18, 22, 30)); d.text((1452, 602), tag, font=ft(24), fill="white", anchor="mm")
         if a[0] == 4 and .3 < a[1] < 4.4:
             ph = phone_page(PRESS - .05 < a[1] < PRESS + .25, a[1] > PRESS + .45)
-            im.paste(ph, (48, 476), ph)
+            im.paste(ph, (48, 318), ph)
         ff.stdin.write(im.tobytes())
     ff.stdin.close()
     assert ff.wait() == 0
