@@ -5,7 +5,7 @@ Two separate upgrades for the [magnetic hook lock](../magnetic-hook-lock/README.
 | | [Iteration 1: key](iteration-1-key/README.md) | [Iteration 2: battery](iteration-2-battery/README.md) |
 |---|---|---|
 | What it does | A key opens the lock from outside with no power at all | The lock keeps working in a power cut |
-| Video | still being made | [19 s](iteration-2-battery/media/battery.mp4) |
+| Video | [26 s](iteration-1-key/media/key.mp4) | [19 s](iteration-2-battery/media/battery.mp4) |
 | Lock parts | only the hook changes | **none change** |
 | New printed parts | five small ones | a tray and a strap |
 | Work on the door | one 32 mm hole | none |

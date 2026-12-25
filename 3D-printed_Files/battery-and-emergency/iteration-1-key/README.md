@@ -4,7 +4,7 @@ A normal key opens the hook lock from outside. No power, servo or ESP32 needed.
 
 ![The key lever lifting the hook](media/labelled.jpg)
 
-The video is still being made.
+**[Watch the video](media/key.mp4)** (26 s)
 
 > **Status:** designed and calculated. Not printed or tested.
 
