@@ -6,7 +6,7 @@
     python film.py 1 info                          frame count and unique frames
 
 Reuses the scene in ../../magnetic-hook-lock/scene and the checked angles of both folders.
-Iteration 1 shows the changed lock parts and no battery. Iteration 2 shows the original lock and the battery tray.
+Iteration 1 shows the hook with its lift bar and no battery. Iteration 2 shows the lock as it is and the battery tray.
 Needs bpy, cadquery, numpy, pillow and ffmpeg.
 """
 import json
@@ -56,7 +56,9 @@ def build():
     for k, v in new.items():                 # the lock's scene picks its parts by these names
         lock.PRINTED[k] = lambda v=v: v
         setattr(lock, k, lock.PRINTED[k])
+    pivot = up.pivot(); rod, lock.rod = lock.rod, lambda: pivot      # room side only: nothing goes through the frame
     S.build()
+    lock.rod = rod
     for k, v in old.items():
         setattr(lock, k, v)
     M = bpy.data.materials
@@ -147,7 +149,7 @@ def build_outside(M, card):
 
 def pose(hook=0.0, fork=None, key=None, key_in=0.0, door=0.0, card=None, mains=1.0, battery=1.0, opened=0.0, lit=None, **peg):
     """key: lever angle; key_in: 0 away, 1 in the lock; card: distance from the reader in mm, None = hidden."""
-    S.pose(hook=hook, fork=u.park if fork is None and KEY else fork, door=door, **peg)
+    S.pose(hook=hook, fork=fork, door=door, **peg)
     if KEY:
         key = u.home if key is None else key
         R["lever"].rotation_euler = (0, -S.SX * math.radians(key), 0)
@@ -181,7 +183,7 @@ KEYHOLE = ((-0.32, 0.42, 1.26), (-0.10, 0.06, 1.11), 42)
 
 
 def track(name, t0, dur, t):
-    m = (MO if KEY else S.MO)[name]
+    m = {**S.MO, **MO}[name]
     i = min(max((t - t0) / dur, 0), 1) * (len(m) - 1)
     a, b, f = m[int(i)], m[min(int(i) + 1, len(m) - 1)], i - int(i)
     return a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f
@@ -195,8 +197,16 @@ def s_key(t):
     return dict(mains=0, key_in=max(.001, sm(.2, 1.3, t)), key=u.home + (MO["key"][-1][0] - u.home) * sm(1.6, 3.2, t)), KEYHOLE
 
 
+REST = S.MO["fork_locked"]
+
+
+def slipped(h):
+    """Servo stopped at locked; the hook takes the fork along and the magnets slide apart."""
+    return dict(hook=h, fork=max(REST, h - p.fork_play), disc=REST)
+
+
 def s_open(t):
-    return dict(mains=0, key_in=1, key=MO["key"][-1][0], hook=p.travel, door=42 * sm(.4, 2.4, t)), OUTFAR
+    return dict(slipped(p.travel), mains=0, key_in=1, key=MO["key"][-1][0], door=42 * sm(.4, 2.4, t)), OUTFAR
 
 
 def s_servo(mains):
@@ -219,11 +229,11 @@ def s_dead(t):
 
 def s_lever(t):
     k, h = track("key", .5, 3.0, t)
-    return dict(mains=0, key_in=1, key=k, hook=h), NEAR
+    return dict(slipped(h), mains=0, key_in=1, key=k), NEAR
 
 
 def s_hand(t):
-    return dict(mains=0, hook=p.travel * sm(.7, 2.0, t)), NEAR
+    return dict(slipped(p.travel * sm(.7, 2.0, t)), mains=0), NEAR
 
 
 def s_card(t):
@@ -235,19 +245,19 @@ def s_peg(t):
 
 
 if KEY:
-    SHOTS = [("Normal day: the servo lifts the hook, then parks the green fork out of the way.", s_servo(1), 3.8),
-             ("It locks again and parks. A magnet holds the hook at each end.", s_relock(1), 3.4),
+    SHOTS = [("Normal day: magnets join the servo to the green fork, and it lifts the hook.", s_servo(1), 3.8),
+             ("It locks again. Another magnet holds the hook at each end.", s_relock(1), 3.4),
              ("Power cut.", s_cut, 2.0),
              ("The card does nothing.", s_dead, 2.6),
              ("Emergency: a key, from outside.", s_key, 3.6),
-             ("The lever lifts the hook. The green fork stays still: the key never pushes the servo.", s_lever, 4.4),
+             ("The lever lifts the hook. The magnets slip, so the servo stays still.", s_lever, 4.4),
              ("The door opens.", s_open, 3.0),
              ("Getting out: lift the hook by hand. No key, no power.", s_hand, 3.0)]
 else:
     SHOTS = [("The adapter runs the lock and charges the battery at the same time.", lambda t: (dict(), TRAYCAM), 3.0),
              ("Power cut: the battery takes over by itself.", s_cut, 2.8),
              ("The card still works.", s_card, 2.3),
-             ("The original lock, with the original fork and magnets.", s_servo(0), 3.6),
+             ("The lock itself stays the same.", s_servo(0), 3.6),
              ("It locks again the same way.", s_relock(0), 3.2),
              ("Battery empty? From inside: pull the red peg, lift the hook.", s_peg, 4.4)]
 
@@ -266,7 +276,7 @@ def unique(tl):
     return [seen.setdefault(json.dumps([{k: None if v is None else round(v, 2) for k, v in a[2].items()}, a[3]], sort_keys=True), i) for i, a in enumerate(tl)]
 
 
-GROUP = {"hook": "hook", "fork": "fork", "key": "lever", "key_in": "key", "card": "card", "peg_out": "peg", "peg_away": "peg"}
+GROUP = {"hook": "hook", "fork": "fork", "disc": "disc", "key": "lever", "key_in": "key", "card": "card", "peg_out": "peg", "peg_away": "peg"}
 
 
 def moving_box(shot):
@@ -334,7 +344,7 @@ def film(src, path):
 
 
 if KEY:
-    STILLS = {"key_lifting_hook": (dict(mains=.8, key_in=1, key=MO["key"][47][0], hook=MO["key"][47][1]), NEAR),
+    STILLS = {"key_lifting_hook": (dict(mains=.8, key_in=1, key=MO["key"][47][0], **slipped(MO["key"][47][1])), NEAR),
               "outside_key": (dict(mains=.8, key_in=.45), KEYHOLE)}
 else:
     STILLS = {"battery_and_lock": (dict(), WIDE), "battery_tray": (dict(), TRAYCAM)}

@@ -10,10 +10,10 @@ from PIL import Image, ImageDraw, ImageFont
 # text, where the text sits, what it points at (pixels in the 1920 x 1080 still)
 LABELS = {
     "key_lifting_hook": [("Hub, turned by the key outside", (60, 200), (715, 345)), ("Lever", (60, 470), (800, 440)), ("Ring on the door", (60, 690), (760, 740)),
-                         ("Hook with lift bar", (1010, 200), (985, 385)), ("Green fork, parked: the lever never pushes the servo", (880, 950), (1150, 660)),
-                         ("Servo", (1420, 790), (1235, 745))],
+                         ("Hook with lift bar", (1010, 200), (985, 385)), ("Green fork: magnets join it to the servo, and slip", (900, 950), (1060, 690)),
+                         ("Servo", (1420, 790), (1220, 755))],
     "battery_tray": [("Your battery", (560, 800), (930, 660)), ("5 V booster", (480, 470), (905, 580)), ("Type-C charger and switch-over", (1210, 440), (1030, 560)),
-                     ("Adapter", (1400, 900), (1245, 860)), ("Lock electronics", (1200, 200), (1080, 300)), ("Original lock, no changes", (30, 960), (390, 800))]}
+                     ("Adapter", (1400, 900), (1245, 860)), ("Lock electronics", (1200, 200), (1080, 300)), ("The lock, no changes", (30, 960), (390, 800))]}
 
 im = Image.open(sys.argv[1]).convert("RGB")
 d = ImageDraw.Draw(im, "RGBA")
