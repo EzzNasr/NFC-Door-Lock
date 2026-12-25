@@ -4,7 +4,7 @@ A servo-driven hook that drops into a large ring on the door. It is made for doo
 
 ![Lock in the locked position](media/locked.jpg)
 
-**[Watch the video](media/magnetic_hook_lock.mp4)** (30 s)
+**[Watch the video](media/magnetic_hook_lock.mp4)** (37 s) or the [short close-up](media/unlocking_mechanism.mp4) (8 s)
 
 > **Status:** designed and checked by calculation. Not yet printed or tested on a door.
 > This is a light-duty project lock, not a security lock.
@@ -16,6 +16,14 @@ A servo-driven hook that drops into a large ring on the door. It is made for doo
 - When someone pushes the door, the ring's back plate presses on the hook. The hook presses on the front plate and base, which are
   screwed to the frame. The push is in line with the pivot, so it does not turn the hook or load the servo.
 - The ring's front bar and funnel guide the hook in. The back plate does the holding.
+
+![Cut open, the magnets in blue](media/magnets.jpg)
+
+*Cut open: the blue magnets hold the hook at each end.*
+
+![Locked with the door out of line](media/misaligned_locked.jpg)
+
+*Still locked with the door 8 mm low, 8 mm towards the room and 7 mm sideways.*
 
 ### Why this version
 
