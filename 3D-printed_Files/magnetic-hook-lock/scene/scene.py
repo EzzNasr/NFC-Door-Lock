@@ -2,7 +2,7 @@
 
     python scene.py stills OUT_DIR          still pictures
     python scene.py frames OUT_DIR A B      frames A..B-1 of the film
-    python scene.py film FRAMES_DIR OUT.mp4 join the frames and add captions
+    python scene.py film FRAMES_DIR OUT.mp4 [SHOTS]   join the frames, add captions
     python scene.py info                    frame count and unique frames
     python scene.py blend FILE              save a .blend to continue from
 
@@ -293,8 +293,8 @@ def moving_box(frames):
     return max(min(xs) - m, 0), min(max(xs) + m, 1), max(min(ys) - m - .02, 0), min(max(ys) + m, 1)
 
 
-def film(src, path):
-    """Joins the rendered pieces, adds captions and writes the video."""
+def film(src, path, shots=()):
+    """Joins the rendered pieces, adds captions and writes the video. shots picks some by number."""
     import subprocess
     from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
     tl = timeline(); un = unique(tl)
@@ -304,6 +304,8 @@ def film(src, path):
                            "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:v", "+bitexact", str(path)], stdin=subprocess.PIPE)
     base, cur, last = None, None, None
     for i, (shot, cap, ps, cam) in enumerate(tl):
+        if shots and shot not in shots:
+            continue
         if shot != cur:
             cur, base = shot, None
         if last != (shot, un[i]):
@@ -344,7 +346,7 @@ def main():
     if cmd == "info":
         print(len(tl), len(tl) / FPS, len(set(un))); return
     if cmd == "film":
-        film(sys.argv[2], sys.argv[3]); return
+        film(sys.argv[2], sys.argv[3], [int(a) for a in sys.argv[4:]]); return
     build(); pose(); look(*NEAR)
     if cmd == "blend":
         bpy.ops.wm.save_as_mainfile(filepath=sys.argv[2], compress=True); return
