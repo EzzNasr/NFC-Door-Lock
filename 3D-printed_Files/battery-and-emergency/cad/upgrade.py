@@ -266,7 +266,8 @@ NEW = {"lift_bar": lift_bar, "key_plate": key_plate, "key_hub": key_hub, "key_le
        "ups_tray": ups_tray, "ups_strap": ups_strap}
 CHANGED = {"base": base, "front_plate": front_plate, "hook": hook, "fork": fork, "servo_bracket": servo_bracket}
 SAME = {"release_peg": lock.peg, "ring": lock.ring}
-BOUGHT = {"servo": lock.servo, "horn": lock.horn, "bolt": lock.bolt, "bar_screws": bar_screw, "cylinder": cylinder,
+PIVOT_TURNS = not hasattr(lock, "bolt")      # newer lock: a rod that turns with the hook
+BOUGHT = {"servo": lock.servo, "horn": lock.horn, "bolt": lock.rod if PIVOT_TURNS else lock.bolt, "bar_screws": bar_screw, "cylinder": cylinder,
           "tail_bar": tail_bar, "ups_body": ups_body}
 TRAY_AT = (-190.0, 20.0, 0.0)               # in the assembly, beside the lock
 MOVES = {"fork": u.park, "horn": u.park, "key_hub": u.home, "key_lever": u.home, "tail_bar": u.home, "key_cap": u.home}

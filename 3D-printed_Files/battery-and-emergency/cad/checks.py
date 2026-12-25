@@ -37,7 +37,11 @@ def M():
     m["hook_all"] = m["hook"] + m["lift_bar"] + m["bar_screws"]
     m["fork_all"] = m["fork"] + m["horn"]
     m["lever_all"] = m["key_hub"] + m["key_lever"] + m["key_cap"]
-    m["frame_side"] = m["base"] + m["front_plate"] + m["servo_bracket"] + m["servo"] + m["bolt"]
+    m["frame_side"] = m["base"] + m["front_plate"] + m["servo_bracket"] + m["servo"]
+    if up.PIVOT_TURNS:
+        m["hook_all"] += m["bolt"]
+    else:
+        m["frame_side"] += m["bolt"]
     m["door_leaf"] = m3.Manifold.cube([800, 600, 40]).translate([p.door_edge, -300, -40])
     return m
 
@@ -70,7 +74,7 @@ def job_servo(th):
     lo, hi = max(u.f_lock, th - u.play + 0.3), min(u.f_unlock, th + u.play - 0.3)
     for f in np.linspace(lo, hi, 7):
         fk = rot(M()["fork_all"], f)
-        for k, o in (("frame_side", M()["base"] + M()["front_plate"] + M()["servo_bracket"] + M()["bolt"]), ("peg", pg), ("hook", h), ("lever at rest", lever(u.home))):
+        for k, o in (("frame_side", M()["base"] + M()["front_plate"] + M()["servo_bracket"] + rot(M()["bolt"], th if up.PIVOT_TURNS else 0)), ("peg", pg), ("hook", h), ("lever at rest", lever(u.home))):
             r["fork-" + k] = max(r.get("fork-" + k, 0), hit(fk, o))
     return th, r
 
