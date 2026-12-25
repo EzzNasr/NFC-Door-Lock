@@ -13,7 +13,8 @@
 | LED 1, 2, 3 | GPIO 25, 33, 32 | 14, 15, 16 | LED long leg, through a resistor |
 
 - The circuit is powered from the ESP32's USB cable.
-- Use a PN532 with soldered header pins. Loose pins cause dropouts.
+- Solder the PN532's header pins, or hold them firmly. Loose pins can cause dropouts.
+- If the reader stops answering, unplug USB for 10 seconds. Restarting the ESP32 alone does not cut the reader's power.
 - Set the PN532 switches to 1 ON, 2 OFF (I2C), then reconnect power.
 - Many breadboards have side rails that are split in the middle. Join both halves of the ground rail.
 - The single-layer PCB uses the same pins as this breadboard. The two-layer PCB uses GPIO 21 (SDA) and 22 (SCL) for the reader: set `BREADBOARD_WIRING` to `0` in `config.h` for that one.
@@ -26,4 +27,4 @@ optional external 5 V supply and are not used when running from USB.
 
 ![PN532 reader](photos/pn532_reader.jpg)
 
-The first PN532 reader in I2C mode. The final build uses a second module with soldered pins. The green LED at its left edge is not part of the circuit.
+The PN532 reader used in the final build, in I2C mode. The green LED at its left edge is not part of the circuit.
