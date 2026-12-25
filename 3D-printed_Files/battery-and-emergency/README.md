@@ -100,6 +100,22 @@ restart (the LEDs and buzzer stay quiet). Then leave it overnight on battery: it
 | Looks | like an ordinary lock | invisible | two small contacts |
 | Verdict | **pick** | no | useful extra later |
 
+### Another key design in this repository
+The hook lock's own branch, `3d-lock-mechanism`, has since gained a second key release: a rod through the **frame**, in line with the hook's pivot,
+turned by a small cam lock in a box outside. Build one of the two, not both.
+
+| | Key in the door (this folder) | Key in the frame (hook lock folder) |
+|---|---|---|
+| Hole | 32 mm, through the door | small, for an M4 rod, straight through about 100 mm of frame |
+| Seen from outside | an ordinary keyhole | an 80 x 80 mm box, 44 mm deep |
+| Key cylinder | full-size door cylinder | small 20 mm cam lock, usually weaker |
+| Door out of line | works within 3 to 5 mm | does not matter |
+| Servo | parked out of the way | the key also turns the servo. Calculated to work even if it is stalled |
+| Lock parts to change | five | base, front plate and hook, slightly |
+
+Choose the door if it may be drilled and security matters more. Choose the frame if the door may not be drilled and the frame is solid.
+The wide, parked fork could also free the servo in the frame design, but that combination has not been checked.
+
 ### How it works
 1. The cylinder goes through the door. Its flat tail bar turns the purple hub and lever.
 2. Turning the key about 130 degrees brings the lever's pin under the bar on the hook and lifts it. A magnet takes over at the top.
@@ -128,6 +144,9 @@ From [`cad/checks.py`](cad/checks.py) on the real part shapes. All results: [`ch
 | Lock still closes with the ring off by 10, 10 and 8 mm | all 8 corners |
 | Servo torque needed / usable | 0.055 / 0.088 N m (margin 1.6) |
 | Key torque needed | 0.06 N m, very light |
+
+The checks pass with the hook lock as it is on this branch, and with its newer version on `3d-lock-mechanism`. The STL files here belong to
+the version on this branch: run `cad/upgrade.py` again if the newer one is merged.
 
 The model uses the first lock's assumptions for magnets, friction and servo. The key's own friction is not included.
 The door errors allowed here are smaller than the ring's own, so mark the cylinder hole **after** the lock is fitted.
@@ -179,6 +198,7 @@ Other sources: [WGP 103A mini UPS](https://wgpups.com/wgp-103-multioutput-mini-u
 [TP4056 and load sharing](https://www.best-microcontroller-projects.com/tp4056-page2.html).
 
 ## Open questions
+1. Key in the door or key in the frame?
 1. How thick is the door, and may it get a 32 mm hole 50 mm from its edge?
 2. Does the door already have a key lock? If that lock alone keeps the door shut, this lever may not be needed.
 3. Is the gap between door and frame covered from outside?
