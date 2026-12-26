@@ -1,0 +1,192 @@
+{
+ "overlap_mm3_full_travel": {
+  "worst_pairs": {},
+  "pairs_checked": 24,
+  "angle_step_deg": 2.0
+ },
+ "single_axis_limits": {
+  "dx+": 11.25,
+  "dx-": -11.15625,
+  "dy+": 11.15625,
+  "dy-": -23.90625,
+  "dz+": 9.28125,
+  "dz-": -9.28125,
+  "roll+": 22.40625,
+  "roll-": -23.90625
+ },
+ "all_three_axes_at_10_10_8": [
+  [
+   {
+    "dx": -10,
+    "dy": -10,
+    "dz": -8
+   },
+   true
+  ],
+  [
+   {
+    "dx": -10,
+    "dy": -10,
+    "dz": 8
+   },
+   true
+  ],
+  [
+   {
+    "dx": -10,
+    "dy": 10,
+    "dz": -8
+   },
+   true
+  ],
+  [
+   {
+    "dx": -10,
+    "dy": 10,
+    "dz": 8
+   },
+   true
+  ],
+  [
+   {
+    "dx": 10,
+    "dy": -10,
+    "dz": -8
+   },
+   true
+  ],
+  [
+   {
+    "dx": 10,
+    "dy": -10,
+    "dz": 8
+   },
+   true
+  ],
+  [
+   {
+    "dx": 10,
+    "dy": 10,
+    "dz": -8
+   },
+   true
+  ],
+  [
+   {
+    "dx": 10,
+    "dy": 10,
+    "dz": 8
+   },
+   true
+  ]
+ ],
+ "combined_7_7_6_with_tilt": {
+  "tried": 40,
+  "locked": 40
+ },
+ "video_misaligned_door": [
+  {
+   "dx": 7,
+   "dy": -8,
+   "dz": 8,
+   "roll": 1.0
+  },
+  true
+ ],
+ "raised_hook_vs_opening_door_mm3": {
+  "-10": 0,
+  "-5": 0,
+  "0": 0,
+  "5": 0,
+  "10": 0
+ },
+ "release_peg_pull_out_overlap_mm3": 0.0,
+ "self_test_known_clashes_detected": true,
+ "raised_hook_clear_of_frame_mm": 4.1,
+ "magnet": {
+  "force_locked_stop_N": 0.2,
+  "force_raised_stop_N": 1.61,
+  "force_if_touching_N": 9.5,
+  "holding_torque_locked_Nm": 0.0078,
+  "holding_torque_raised_Nm": 0.0611,
+  "weight_torque_locked_Nm": 0.0452,
+  "weight_torque_raised_Nm": 0.0085,
+  "raised_hold_over_weight": 7.2,
+  "lift_force_at_end_of_arm_N": 0.64,
+  "pull_in_range_deg": 3.6,
+  "hook_and_peg_mass_g": 99.0
+ },
+ "servo": {
+  "stall_Nm": 0.177,
+  "usable_Nm": 0.088,
+  "needed_to_unlock_Nm": 0.056,
+  "needed_to_lock_Nm": 0.0556,
+  "margin_on_usable": 1.58,
+  "margin_on_stall": 3.15,
+  "fork_angle_locked_deg": 1.8,
+  "position_error_allowed_deg": 2.2,
+  "free_play_each_way_deg": 12.0
+ },
+ "magnet_link": {
+  "pairs": 3,
+  "gap_mm": 0.8,
+  "pull_between_parts_N": 14.7,
+  "grip_Nm": 0.096,
+  "friction_Nm": 0.022,
+  "slips_at_most_Nm": 0.118,
+  "grip_over_need": 1.72,
+  "servo_stall_over_slip": 1.5,
+  "fork_lag_deg": 1.2,
+  "after_key_next_unlock_leaves_offset_deg": -1.2,
+  "after_jam_next_lock_leaves_offset_deg": 1.2
+ },
+ "key_release": {
+  "overlap_normal_use_mm3": 0.0,
+  "overlap_key_turning_mm3": 0,
+  "overlap_rod_mm3": 0.0,
+  "cam_stays_on_dog": true,
+  "free_angle_and_hook_angle_by_cam_width": {
+   "12": [
+    10.8,
+    79.2
+   ],
+   "14": [
+    6.3,
+    80.0
+   ],
+   "16": [
+    1.6,
+    80.0
+   ]
+  },
+  "hook_must_reach_deg": 76.4,
+  "torque_dead_servo_free_Nm": 0.056,
+  "torque_with_servo_holding_Nm": 0.174,
+  "rod_yield_Nm": 0.74,
+  "nuts_in_hook_Nm": 2.35,
+  "nut_in_arm_Nm": 0.96,
+  "dog_bending_factor": 11.0,
+  "rod_twist_deg": 1.1,
+  "rod_length_mm": 84
+ },
+ "draw_in_force_N": 0.49,
+ "strength": {
+  "pull_N": 200.0,
+  "bracket_bending_MPa": 30,
+  "bracket_twist_shear_MPa": 66,
+  "bracket_combined_MPa": 118,
+  "bracket_factor": 2.0,
+  "front_plate_load_N": 146,
+  "front_plate_factor": 7.38,
+  "ring_bar_bending_MPa": 12.9,
+  "ring_bar_factor": 3.48,
+  "ring_screws_together_N": 538,
+  "pin_shear_if_pulled_sideways_MPa": 22.8,
+  "pin_factor": 5.3,
+  "torque_on_servo_from_pull_Nm": 0.0
+ },
+ "door_movement_before_ring_stops_it_mm": {
+  "nominal": 9.3,
+  "worst_8_out_of_line": 17.3
+ }
+}
